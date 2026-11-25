@@ -10,6 +10,6 @@ namespace AionDpsMeter.Core.Windowing
         PlayerDetails,
         BuffOverlay,
         SkillCdOverlay,
-        InsigniaProcOverlay,
+        BuffProcOverlay,
     }
 }

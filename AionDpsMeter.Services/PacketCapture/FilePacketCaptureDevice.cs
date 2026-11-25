@@ -24,7 +24,7 @@ namespace AionDpsMeter.Services.PacketCapture
       
         public FilePacketCaptureDevice(TcpStreamBuffer tcpStreamBuffer)
         {
-            var packetsTxt = "D:\\xdd\\packets_20260914_214717.txt";
+            var packetsTxt = "D:\\xdd\\1mparse.txt";
             bool playback = true;
             double speed = 1;
             if (string.IsNullOrWhiteSpace(packetsTxt))

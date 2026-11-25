@@ -26,7 +26,7 @@ namespace AionDpsMeter.UI.Views
             ProcWebView.RootComponents.Add(new RootComponent
             {
                 Selector = "#app",
-                ComponentType = typeof(InsigniaProcOverlay)
+                ComponentType = typeof(BuffProcOverlay)
             });
         }
 
@@ -51,7 +51,7 @@ namespace AionDpsMeter.UI.Views
 
         private void ApplyResizeMode()
         {
-            ResizeMode = windowHelper?.IsInsigniaProcEdit == true
+            ResizeMode = windowHelper?.IsBuffProcEdit == true
                 ? ResizeMode.CanResizeWithGrip
                 : ResizeMode.NoResize;
         }

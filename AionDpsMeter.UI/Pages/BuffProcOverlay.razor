@@ -3,7 +3,7 @@
 @if (ShouldShowOverlay)
 {
     <div class="proc-overlay @(IsEditable ? "editable" : "")" style="@RootStyle" @onmousedown="BeginDrag">
-        <div class="proc-overlay__inner @(isBuffActive ? "is-active" : "is-preview")">
+        <div class="proc-overlay__inner @(isBuffActive ? "is-active" : "is-preview") @(isBuffExpiring ? "is-expiring" : "") @(PulseEnabled ? "is-active-pulse-enabled" : "")">
             <div class="proc-bar proc-bar--left"><div class="proc-bar__tex"></div></div>
             <div class="proc-bar proc-bar--right"><div class="proc-bar__tex"></div></div>
         </div>
@@ -41,7 +41,7 @@
         top: 0;
         height: calc(100% - 20px);
         width: 40px;
-        filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 10px var(--proc-color));
+        filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 7px var(--proc-color));
         padding: 10px;
 
     }
@@ -66,23 +66,40 @@
         mask-composite: subtract;
     }
 
-    .is-active .proc-bar {
-        animation: proc-bar-pulse 1.5s ease-in-out infinite;
+    .is-active-pulse-enabled.is-active .proc-bar {
+        animation: proc-bar-pulse-filter 1.5s ease-in-out infinite;
+    }
+
+    .is-expiring .proc-bar {
+        animation: proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
+        will-change: opacity;
+    }
+
+    .is-active-pulse-enabled.is-active.is-expiring .proc-bar {
+        animation: proc-bar-pulse-filter 1.5s ease-in-out infinite, proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
     }
 
     .is-preview .proc-bar {
         opacity: 0.5;
     }
 
-    @@keyframes proc-bar-pulse {
+    @@keyframes proc-bar-pulse-filter {
         0%, 100% {
-            opacity: 1;
-            filter: drop-shadow(0 0 5px var(--proc-color)) drop-shadow(0 0 9px var(--proc-color));
+            filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 7px var(--proc-color));
         }
 
         50% {
-            opacity: 0.6;
             filter: drop-shadow(0 0 2px var(--proc-color)) drop-shadow(0 0 4px var(--proc-color));
+        }
+    }
+
+    @@keyframes proc-bar-expiring-opacity {
+        0% {
+            opacity: 1;
+        }
+
+        100% {
+            opacity: 0.15; 
         }
     }
 </style>

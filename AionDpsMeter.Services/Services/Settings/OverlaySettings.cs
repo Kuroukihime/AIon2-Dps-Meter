@@ -24,6 +24,18 @@ namespace AionDpsMeter.Services.Services.Settings
         [JsonPropertyName("trackedIdList")]
         public List<int> TrackedIdList { get; set; } = new List<int>();
 
+        [JsonPropertyName("color")]
+        public string Color { get; set; } = "#A814B5";
+
+        [JsonPropertyName("expiringThresholdSeconds")]
+        public double ExpiringThresholdSeconds { get; set; } = 0;
+
+        [JsonPropertyName("activeThresholdSeconds")]
+        public double ActiveThresholdSeconds { get; set; } = 0;
+
+        [JsonPropertyName("pulseEnabled")]
+        public bool PulseEnabled { get; set; } = true;
+
 
     }
 }

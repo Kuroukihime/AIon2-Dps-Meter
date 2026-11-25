@@ -17,6 +17,11 @@ namespace AionDpsMeter.Services.Services.Settings
             _data = Load();
             _data.HistoryRetantionPeriod = Math.Clamp(_data.HistoryRetantionPeriod, 1, 9999);
             _data.WindowBoundsByKey ??= [];
+            _data.InsigniaProcOverlaySettings ??= new OverlaySettings();
+            _data.InsigniaProcOverlaySettings.TrackedIdList = _data.InsigniaProcOverlaySettings.TrackedIdList.Take(1).ToList();
+            _data.InsigniaProcOverlaySettings.Color = NormalizeHexColor(_data.InsigniaProcOverlaySettings.Color, "#A814B5");
+            _data.InsigniaProcOverlaySettings.ExpiringThresholdSeconds = Math.Max(0, _data.InsigniaProcOverlaySettings.ExpiringThresholdSeconds);
+            _data.InsigniaProcOverlaySettings.ActiveThresholdSeconds = Math.Max(0, _data.InsigniaProcOverlaySettings.ActiveThresholdSeconds);
         }
 
         public OverlaySettings BufOverlaySettings
@@ -40,6 +45,24 @@ namespace AionDpsMeter.Services.Services.Settings
                 lock (_lock)
                 {
                     _data.SkillCdOverlaySettings = value;
+                    Save();
+                }
+                SettingsChanged?.Invoke(this, EventArgs.Empty);
+            }
+        }
+
+        public OverlaySettings InsigniaProcOverlaySettings
+        {
+            get { lock (_lock) return _data.InsigniaProcOverlaySettings; }
+            set
+            {
+                lock (_lock)
+                {
+                    value.TrackedIdList = value.TrackedIdList.Take(1).ToList();
+                    value.Color = NormalizeHexColor(value.Color, "#A814B5");
+                    value.ExpiringThresholdSeconds = Math.Max(0, value.ExpiringThresholdSeconds);
+                    value.ActiveThresholdSeconds = Math.Max(0, value.ActiveThresholdSeconds);
+                    _data.InsigniaProcOverlaySettings = value;
                     Save();
                 }
                 SettingsChanged?.Invoke(this, EventArgs.Empty);
@@ -817,6 +840,12 @@ namespace AionDpsMeter.Services.Services.Settings
 
             [JsonPropertyName("skillCdOverlaySettings")]
             public OverlaySettings SkillCdOverlaySettings { get; set; } = new OverlaySettings();
+
+            [JsonPropertyName("insigniaProcOverlaySettings")]
+            public OverlaySettings InsigniaProcOverlaySettings { get; set; } = new OverlaySettings
+            {
+                Color = "#A814B5"
+            };
 
             [JsonPropertyName("enableInsigniaProcOverlay")]
             public bool EnableInsigniaProcOverlay { get; set; }

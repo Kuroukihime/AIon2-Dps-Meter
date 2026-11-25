@@ -15,11 +15,11 @@ namespace AionDpsMeter.UI.Services.Windowing
         public EventHandler? WindowStateUpdated { get; set; }
         public bool IsBuffEdit { get; private set; }
         public bool IsSkillCdEdit { get; private set; }
-        public bool IsInsigniaProcEdit { get; private set; }
+        public bool IsBuffProcEdit { get; private set; }
 
         private bool IsBuffOverlayEnabled { get; set; }
         private bool IsSkillCdOverlayEnabled { get; set; }
-        private bool IsInsigniaProcOverlayEnabled { get; set; }
+        private bool IsBuffProcOverlayEnabled { get; set; }
 
         private MainWindow MainWindow => serviceProvider.GetRequiredService<MainWindow>();
 
@@ -40,7 +40,7 @@ namespace AionDpsMeter.UI.Services.Windowing
 
             IsBuffOverlayEnabled = settingsService.BufOverlaySettings.Enabled;
             IsSkillCdOverlayEnabled = settingsService.SkillCdOverlaySettings.Enabled;
-            IsInsigniaProcOverlayEnabled = settingsService.EnableInsigniaProcOverlay;
+            IsBuffProcOverlayEnabled = settingsService.EnableInsigniaProcOverlay;
             settingsService.SettingsChanged += SettingsChanged;
         }
 
@@ -58,10 +58,10 @@ namespace AionDpsMeter.UI.Services.Windowing
                 ManageSkillCdOverlay();
             }
 
-            if (IsInsigniaProcOverlayEnabled != settingsService.EnableInsigniaProcOverlay)
+            if (IsBuffProcOverlayEnabled != settingsService.EnableInsigniaProcOverlay)
             {
-                IsInsigniaProcOverlayEnabled = settingsService.EnableInsigniaProcOverlay;
-                ManageInsigniaProcOverlay();
+                IsBuffProcOverlayEnabled = settingsService.EnableInsigniaProcOverlay;
+                ManageBuffProcOverlay();
             }
                 
         }
@@ -70,10 +70,10 @@ namespace AionDpsMeter.UI.Services.Windowing
         {
             ManageBuffOverlay();
             ManageSkillCdOverlay();
-            ManageInsigniaProcOverlay();
+            ManageBuffProcOverlay();
             windowManager.SetClickThrough(WindowKey.BuffOverlay);
             windowManager.SetClickThrough(WindowKey.SkillCdOverlay);
-            windowManager.SetClickThrough(WindowKey.InsigniaProcOverlay);
+            windowManager.SetClickThrough(WindowKey.BuffProcOverlay);
         }
 
 
@@ -81,10 +81,10 @@ namespace AionDpsMeter.UI.Services.Windowing
         {
             IsBuffEdit = true;
             IsSkillCdEdit = true;
-            IsInsigniaProcEdit = true;
+            IsBuffProcEdit = true;
             windowManager.RestoreClickThrough(WindowKey.BuffOverlay);
             windowManager.RestoreClickThrough(WindowKey.SkillCdOverlay);
-            windowManager.RestoreClickThrough(WindowKey.InsigniaProcOverlay);
+            windowManager.RestoreClickThrough(WindowKey.BuffProcOverlay);
             WindowStateUpdated?.Invoke(this, EventArgs.Empty);
             var win = new BlazorWindow(App.AppHost.Services, typeof(SettingsPage))
             {
@@ -98,10 +98,10 @@ namespace AionDpsMeter.UI.Services.Windowing
         {
             IsBuffEdit = false;
             IsSkillCdEdit = false;
-            IsInsigniaProcEdit = false;
+            IsBuffProcEdit = false;
             windowManager.SetClickThrough(WindowKey.BuffOverlay);
             windowManager.SetClickThrough(WindowKey.SkillCdOverlay);
-            windowManager.SetClickThrough(WindowKey.InsigniaProcOverlay);
+            windowManager.SetClickThrough(WindowKey.BuffProcOverlay);
             WindowStateUpdated?.Invoke(this, EventArgs.Empty);
             windowManager.Hide(WindowKey.Settings);
         }
@@ -171,10 +171,10 @@ namespace AionDpsMeter.UI.Services.Windowing
             else HideSkillCdOverlay();
         }
 
-        private void ManageInsigniaProcOverlay()
+        private void ManageBuffProcOverlay()
         {
-            if (IsInsigniaProcOverlayEnabled) OpenInsigniaProcOverlay();
-            else HideInsigniaProcOverlay();
+            if (IsBuffProcOverlayEnabled) OpenBuffProcOverlay();
+            else HideBuffProcOverlay();
         }
 
         private void OpenBuffOverlay()
@@ -199,15 +199,15 @@ namespace AionDpsMeter.UI.Services.Windowing
             windowManager.Hide(WindowKey.SkillCdOverlay);
         }
 
-        private void OpenInsigniaProcOverlay()
+        private void OpenBuffProcOverlay()
         {
-            var insigniaProcOverlay = new InsigniaProcOverlayWindow();
-            windowManager.Open(WindowKey.InsigniaProcOverlay, insigniaProcOverlay, true, persistenceMode: WindowPersistenceMode.Bounds);
+            var buffProcOverlay = new InsigniaProcOverlayWindow();
+            windowManager.Open(WindowKey.BuffProcOverlay, buffProcOverlay, true, persistenceMode: WindowPersistenceMode.Bounds);
         }
 
-        private void HideInsigniaProcOverlay()
+        private void HideBuffProcOverlay()
         {
-            windowManager.Hide(WindowKey.InsigniaProcOverlay);
+            windowManager.Hide(WindowKey.BuffProcOverlay);
         }
     }
 }

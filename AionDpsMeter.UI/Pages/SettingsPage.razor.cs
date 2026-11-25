@@ -10,6 +10,7 @@ namespace AionDpsMeter.UI.Pages
 {
     partial class SettingsPage(IAppSettingsService settings, WindowHelper windowHelper, IWindowManagerService windowManager) : IDisposable
     {
+        private const string DefaultInsigniaProcOverlayColor = "#A814B5";
         private List<Skill> AllSkills  => FilteredSkills();
 
         private int _windowOpacityPercent;
@@ -22,10 +23,13 @@ namespace AionDpsMeter.UI.Pages
        
         private const int MaxTrackedBuffSkills = 10;
         private const int MaxTrackedCdSkills = 10;
+        private const int MaxTrackedInsigniaProcSkills = 1;
         private bool _buffPickerOpen;
         private bool _skillCdPickerOpen;
+        private bool _insigniaProcPickerOpen;
         private string _skillSearchQuery = string.Empty;
         private string _cdSkillSearchQuery = string.Empty;
+        private string _insigniaProcSearchQuery = string.Empty;
         private bool _hasOpenedOverlaysTab;
 
         private sealed record SettingsGroup(string Id, string Label, string Icon);
@@ -304,9 +308,18 @@ namespace AionDpsMeter.UI.Pages
                 .Select(sk => sk!)
                 .ToList();
 
+        private List<Skill> TrackedInsigniaProcSkills =>
+            settings.InsigniaProcOverlaySettings.TrackedIdList
+                .Select(id => AllSkills.FirstOrDefault(sk => sk.Id == id))
+                .Where(sk => sk is not null)
+                .Select(sk => sk!)
+                .ToList();
+
         private bool CanAddMoreBuffSkills => settings.BufOverlaySettings.TrackedIdList.Count < MaxTrackedBuffSkills;
 
         private bool CanAddMoreCdSkills => settings.SkillCdOverlaySettings.TrackedIdList.Count < MaxTrackedCdSkills;
+
+        private bool CanAddMoreInsigniaProcSkills => settings.InsigniaProcOverlaySettings.TrackedIdList.Count < MaxTrackedInsigniaProcSkills;
 
         private IEnumerable<Skill> FilteredSkillResults
         {
@@ -314,6 +327,22 @@ namespace AionDpsMeter.UI.Pages
             {
                 var query = _skillSearchQuery.Trim();
                 var tracked = settings.BufOverlaySettings.TrackedIdList;
+
+                IEnumerable<Skill> source = AllSkills.Where(sk => !tracked.Contains(sk.Id));
+
+                if (!string.IsNullOrEmpty(query))
+                    source = source.Where(sk => sk.Name.Contains(query, StringComparison.OrdinalIgnoreCase));
+
+                return source.Take(50);
+            }
+        }
+
+        private IEnumerable<Skill> FilteredInsigniaProcSkillResults
+        {
+            get
+            {
+                var query = _insigniaProcSearchQuery.Trim();
+                var tracked = settings.InsigniaProcOverlaySettings.TrackedIdList;
 
                 IEnumerable<Skill> source = AllSkills.Where(sk => !tracked.Contains(sk.Id));
 
@@ -353,12 +382,22 @@ namespace AionDpsMeter.UI.Pages
             _skillCdPickerOpen = true;
         }
 
+        private void OpenInsigniaProcPicker()
+        {
+            if (!CanAddMoreInsigniaProcSkills) return;
+            _insigniaProcSearchQuery = string.Empty;
+            _insigniaProcPickerOpen = true;
+        }
+
         private void CloseBuffPicker() => _buffPickerOpen = false;
         private void CloseSkillCdPicker() => _skillCdPickerOpen = false;
+        private void CloseInsigniaProcPicker() => _insigniaProcPickerOpen = false;
 
         private void OnSkillSearchInput(ChangeEventArgs e) => _skillSearchQuery = e.Value?.ToString() ?? string.Empty;
 
         private void OnCdSkillSearchInput(ChangeEventArgs e) => _cdSkillSearchQuery = e.Value?.ToString() ?? string.Empty;
+
+        private void OnInsigniaProcSearchInput(ChangeEventArgs e) => _insigniaProcSearchQuery = e.Value?.ToString() ?? string.Empty;
 
         private void AddTrackedBuffSkill(int skillId)
         {
@@ -379,7 +418,18 @@ namespace AionDpsMeter.UI.Pages
 
             s.TrackedIdList.Add(skillId);
             settings.SkillCdOverlaySettings = s;
-            _buffPickerOpen = false;
+            _skillCdPickerOpen = false;
+        }
+
+        private void AddTrackedInsigniaProcSkill(int skillId)
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            if (s.TrackedIdList.Count >= MaxTrackedInsigniaProcSkills) return;
+            if (s.TrackedIdList.Contains(skillId)) return;
+
+            s.TrackedIdList.Add(skillId);
+            settings.InsigniaProcOverlaySettings = s;
+            _insigniaProcPickerOpen = false;
         }
 
         private void RemoveTrackedBuffSkill(int skillId)
@@ -394,6 +444,72 @@ namespace AionDpsMeter.UI.Pages
             var s = settings.SkillCdOverlaySettings;
             s.TrackedIdList.Remove(skillId);
             settings.SkillCdOverlaySettings = s;
+        }
+
+        private void RemoveTrackedInsigniaProcSkill(int skillId)
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            s.TrackedIdList.Remove(skillId);
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
+        private void OnInsigniaProcColorInput(ChangeEventArgs e)
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            s.Color = NormalizeColor(e.Value?.ToString(), DefaultInsigniaProcOverlayColor);
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
+        private void ResetInsigniaProcColor()
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            s.Color = DefaultInsigniaProcOverlayColor;
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
+        private void OnInsigniaProcExpiringThresholdInput(ChangeEventArgs e)
+        {
+            var raw = (e.Value?.ToString() ?? string.Empty).Trim();
+            if (raw.Length == 0)
+            {
+                var current = settings.InsigniaProcOverlaySettings;
+                current.ExpiringThresholdSeconds = 0;
+                settings.InsigniaProcOverlaySettings = current;
+                return;
+            }
+
+            if (!double.TryParse(raw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var seconds))
+                return;
+
+            var s = settings.InsigniaProcOverlaySettings;
+            s.ExpiringThresholdSeconds = Math.Max(0, seconds);
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
+        private void OnInsigniaProcActiveThresholdInput(ChangeEventArgs e)
+        {
+            var raw = (e.Value?.ToString() ?? string.Empty).Trim();
+            if (raw.Length == 0)
+            {
+                var current = settings.InsigniaProcOverlaySettings;
+                current.ActiveThresholdSeconds = 0;
+                settings.InsigniaProcOverlaySettings = current;
+                return;
+            }
+
+            if (!double.TryParse(raw, System.Globalization.NumberStyles.Any, System.Globalization.CultureInfo.InvariantCulture, out var seconds))
+                return;
+
+            var s = settings.InsigniaProcOverlaySettings;
+            s.ActiveThresholdSeconds = Math.Max(0, seconds);
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
+        private void SetInsigniaProcPulseEnabled(bool value)
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            s.PulseEnabled = value;
+            settings.InsigniaProcOverlaySettings = s;
         }
 
     }

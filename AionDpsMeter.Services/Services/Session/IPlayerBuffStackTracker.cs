@@ -26,10 +26,15 @@ namespace AionDpsMeter.Services.Services.Session
     {
         event EventHandler<int>? BuffActivated;
         event EventHandler<int>? BuffDeactivated;
+        event EventHandler<int>? BuffExpiring;
         event EventHandler? StateChanged;
 
         IReadOnlyList<BuffStackState> BuffsWithThreshold { get; }
         IReadOnlyList<BuffStackState> BuffsAtOrAboveThreshold { get; }
+
+        int? TrackedBuffId { get; }
+        TimeSpan ExpiringThreshold { get; }
+        TimeSpan ActiveThreshold { get; }
 
         void Register(BuffEvent buffEvent);
         void RemoveByCastId(int castId);
