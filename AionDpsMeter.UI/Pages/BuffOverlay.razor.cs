@@ -59,12 +59,6 @@ namespace AionDpsMeter.UI.Pages
             }
         }
 
-        private int GetOpacity(TimeSpan durationLeft)
-        {
-            if (durationLeft > TimeSpan.FromMilliseconds(100)) return 1;
-            return 0;
-        }
-
 
         private void OnSettingsChanged(object? sender, EventArgs e)
         {
@@ -100,7 +94,7 @@ namespace AionDpsMeter.UI.Pages
             $"height: {settings.IconSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;";
 
         private string CdTextStyle =>
-            $"font-size: {(settings.IconSize / 2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
+            $"font-size: {(settings.IconSize / 2.2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
         private static string FormatTimeLeft(TimeSpan timeLeft)
         {
             var seconds = Math.Ceiling(Math.Max(0, timeLeft.TotalSeconds));

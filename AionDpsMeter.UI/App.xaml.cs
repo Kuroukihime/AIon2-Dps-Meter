@@ -73,7 +73,7 @@ namespace AionDpsMeter.UI
 
         private static void ConfigureWebView2Arguments()
         {
-            const string requiredArguments = "--disable-features=BackgroundHtmlParserBudget,CalculateNativeWinOcclusion,IntensiveWakeUpThrottling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding";
+            const string requiredArguments = "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling";
 
             var existingArguments = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", EnvironmentVariableTarget.Process);
             var combinedArguments = string.IsNullOrWhiteSpace(existingArguments)

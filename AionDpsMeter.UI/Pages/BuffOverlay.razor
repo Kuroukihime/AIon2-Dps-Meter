@@ -12,12 +12,12 @@
             {
                 <div class="timed-icon-overlay__icon @(item.IsExpiring ? "blink" : "")"
                      style="@IconStyle">
-                    <div style="opacity: @(GetOpacity(item.TimeLeft)) !important"> 
-                        <img src="@item.IconUrl" draggable="false" />
-                        <span class="timed-icon-overlay__time" style="@CdTextStyle">
-                            @FormatTimeLeft(item.TimeLeft)
-                        </span>
-                    </div>
+
+                    <img src="@item.IconUrl" draggable="false" />
+                    <span class="timed-icon-overlay__time" style="@CdTextStyle">
+                        @FormatTimeLeft(item.TimeLeft)
+                    </span>
+
                
                 </div>
             }
@@ -78,6 +78,7 @@
 
     .timed-icon-overlay__icon.blink {
         animation: timed-icon-overlay-blink 1.2s ease-in-out infinite;
+        will-change: opacity;
     }
 
     @@keyframes timed-icon-overlay-blink {

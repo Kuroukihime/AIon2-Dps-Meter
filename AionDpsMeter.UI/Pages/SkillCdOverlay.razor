@@ -10,12 +10,12 @@
             {
                 <div class="timed-icon-overlay__icon @(item.IsExpiring ? "blink" : "")"
                      style="@IconStyle">
-                    <div style="opacity: @(GetOpacity(item.TimeLeft)) !important"> 
-                        <img src="@item.IconUrl" draggable="false" />
-                        <span class="timed-icon-overlay__time" style="@CdTextStyle">
-                            @FormatTimeLeft(item.TimeLeft)
-                        </span>
-                    </div>
+
+                    <img src="@item.IconUrl" draggable="false" />
+                    <span class="timed-icon-overlay__time" style="@CdTextStyle">
+                        @FormatTimeLeft(item.TimeLeft)
+                    </span>
+
                
                 </div>
             }

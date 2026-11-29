@@ -77,12 +77,6 @@ namespace AionDpsMeter.UI.Pages
             windowManager.Drag(WindowKey.SkillCdOverlay);
         }
 
-        private int GetOpacity(TimeSpan durationLeft)
-        {
-            if (durationLeft > TimeSpan.FromMilliseconds(100)) return 1;
-            return 0;
-        }
-
         private string ContainerStyle
         {
             get
@@ -103,7 +97,7 @@ namespace AionDpsMeter.UI.Pages
             $"height: {settings.IconSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;";
 
         private string CdTextStyle =>
-            $"font-size: { (settings.IconSize / 2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
+            $"font-size: { (settings.IconSize / 2.2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
 
         private static string FormatTimeLeft(TimeSpan timeLeft)
         {
