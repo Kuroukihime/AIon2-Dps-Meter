@@ -1,3 +1,4 @@
+
 using AionDpsMeter.Core.Models;
 using AionDpsMeter.Services.Services.Settings;
 
@@ -26,7 +27,6 @@ namespace AionDpsMeter.Services.Services.Session
         private readonly Lock trackerLock = new();
         private readonly Dictionary<int, BuffEntry> trackedBuffs = new();
         private readonly IAppSettingsService settingsService;
-
         private readonly Timer cleanupTimer;
 
         public event EventHandler<int>? BuffActivated;
@@ -37,8 +37,12 @@ namespace AionDpsMeter.Services.Services.Session
         public PlayerBuffStackTracker(IAppSettingsService settingsService)
         {
             this.settingsService = settingsService;
-            cleanupTimer = new Timer(_ => Tick(), null,
-                TimeSpan.FromMilliseconds(100), TimeSpan.FromMilliseconds(100));
+
+            cleanupTimer = new Timer(
+                _ => Tick(),
+                null,
+                TimeSpan.FromMilliseconds(100),
+                TimeSpan.FromMilliseconds(100));
         }
 
         public int? TrackedBuffId
@@ -51,10 +55,12 @@ namespace AionDpsMeter.Services.Services.Session
         }
 
         public TimeSpan ExpiringThreshold =>
-            TimeSpan.FromSeconds(Math.Max(0, settingsService.InsigniaProcOverlaySettings.ExpiringThresholdSeconds));
+            TimeSpan.FromSeconds(
+                Math.Max(0, settingsService.InsigniaProcOverlaySettings.ExpiringThresholdSeconds));
 
         public TimeSpan ActiveThreshold =>
-            TimeSpan.FromSeconds(Math.Max(0, settingsService.InsigniaProcOverlaySettings.ActiveThresholdSeconds));
+            TimeSpan.FromSeconds(
+                Math.Max(0, settingsService.InsigniaProcOverlaySettings.ActiveThresholdSeconds));
 
         public IReadOnlyList<BuffStackState> BuffsWithThreshold
         {
@@ -63,6 +69,7 @@ namespace AionDpsMeter.Services.Services.Session
                 lock (trackerLock)
                 {
                     var now = DateTime.UtcNow;
+
                     return trackedBuffs.Values
                         .Select(b => BuildState(b, now))
                         .ToList();
@@ -78,8 +85,10 @@ namespace AionDpsMeter.Services.Services.Session
                 {
                     var now = DateTime.UtcNow;
                     var activeThreshold = ActiveThreshold;
+
                     return trackedBuffs.Values
-                        .Where(b => b.Casts.Count(c => (c.Value.ExpiresAtUtc - now) > activeThreshold) >= 1)
+                        .Where(b => b.Casts.Count(c =>
+                            (c.Value.ExpiresAtUtc - now) > activeThreshold) >= 1)
                         .Select(b => BuildState(b, now))
                         .ToList();
                 }
@@ -91,9 +100,11 @@ namespace AionDpsMeter.Services.Services.Session
             ArgumentNullException.ThrowIfNull(buffEvent);
 
             Result result;
+
             lock (trackerLock)
             {
                 var trackedBuffId = TrackedBuffId;
+
                 if (trackedBuffId is null || buffEvent.BuffId != trackedBuffId.Value)
                 {
                     return;
@@ -112,23 +123,35 @@ namespace AionDpsMeter.Services.Services.Session
 
                 var duration = TimeSpan.FromMilliseconds(buffEvent.DurationMs);
 
-                if (buff.Casts.TryGetValue(buffEvent.CastId, out var cast) && cast.ExpiresAtUtc > now)
+                if (duration <= TimeSpan.Zero)
                 {
-                    cast.ExpiresAtUtc = cast.AppliedAtUtc + duration;
-                    cast.LastUpdatedAtUtc = now;
+                    result = Evaluate(now, changed: false);
                 }
                 else
                 {
-                    buff.Casts[buffEvent.CastId] = new CastEntry
+                    foreach (var cast in buff.Casts.Values)
                     {
-                        CastId = buffEvent.CastId,
-                        AppliedAtUtc = now,
-                        LastUpdatedAtUtc = now,
-                        ExpiresAtUtc = now + duration,
-                    };
-                }
+                        if (cast.ExpiresAtUtc <= now)
+                            continue;
 
-                result = Evaluate(now, changed: true);
+                        cast.ExpiresAtUtc += duration;
+                        cast.LastUpdatedAtUtc = now;
+                    }
+
+                    if (!buff.Casts.TryGetValue(buffEvent.CastId, out var existingCast)
+                        || existingCast.ExpiresAtUtc <= now)
+                    {
+                        buff.Casts[buffEvent.CastId] = new CastEntry
+                        {
+                            CastId = buffEvent.CastId,
+                            AppliedAtUtc = now,
+                            LastUpdatedAtUtc = now,
+                            ExpiresAtUtc = now + duration
+                        };
+                    }
+
+                    result = Evaluate(now, changed: true);
+                }
             }
 
             Raise(result);
@@ -137,9 +160,11 @@ namespace AionDpsMeter.Services.Services.Session
         public void RemoveByCastId(int castId)
         {
             Result result;
+
             lock (trackerLock)
             {
                 var removed = false;
+
                 foreach (var buff in trackedBuffs.Values)
                 {
                     removed |= buff.Casts.Remove(castId);
@@ -154,6 +179,7 @@ namespace AionDpsMeter.Services.Services.Session
         public void Clear()
         {
             Result result;
+
             lock (trackerLock)
             {
                 var deactivated = trackedBuffs.Values
@@ -161,7 +187,12 @@ namespace AionDpsMeter.Services.Services.Session
                     .Select(b => b.BuffId)
                     .ToList();
 
-                result = new Result(new List<int>(), deactivated, new List<int>(), trackedBuffs.Count > 0);
+                result = new Result(
+                    new List<int>(),
+                    deactivated,
+                    new List<int>(),
+                    trackedBuffs.Count > 0);
+
                 trackedBuffs.Clear();
             }
 
@@ -171,6 +202,7 @@ namespace AionDpsMeter.Services.Services.Session
         private void Tick()
         {
             Result result;
+
             lock (trackerLock)
             {
                 result = Evaluate(DateTime.UtcNow, changed: false);
@@ -179,7 +211,11 @@ namespace AionDpsMeter.Services.Services.Session
             Raise(result);
         }
 
-        private readonly record struct Result(List<int> Activated, List<int> Deactivated, List<int> Expiring, bool Changed);
+        private readonly record struct Result(
+            List<int> Activated,
+            List<int> Deactivated,
+            List<int> Expiring,
+            bool Changed);
 
         private Result Evaluate(DateTime now, bool changed)
         {
@@ -187,6 +223,7 @@ namespace AionDpsMeter.Services.Services.Session
             var deactivated = new List<int>();
             var expiring = new List<int>();
             var emptyBuffs = new List<int>();
+
             var expiringThreshold = ExpiringThreshold;
             var activeThreshold = ActiveThreshold;
             var trackedBuffId = TrackedBuffId;
@@ -220,8 +257,11 @@ namespace AionDpsMeter.Services.Services.Session
                     changed = true;
                 }
 
-                var activeCastCount = buff.Casts.Values.Count(c => (c.ExpiresAtUtc - now) > activeThreshold);
+                var activeCastCount = buff.Casts.Values.Count(
+                    c => (c.ExpiresAtUtc - now) > activeThreshold);
+
                 var shouldBeActive = activeCastCount >= 1;
+
                 if (shouldBeActive != buff.IsActive)
                 {
                     buff.IsActive = shouldBeActive;
@@ -230,6 +270,7 @@ namespace AionDpsMeter.Services.Services.Session
                 }
 
                 var shouldBeExpiring = false;
+
                 if (shouldBeActive && expiringThreshold > TimeSpan.Zero)
                 {
                     var shortest = buff.Casts.Values
@@ -237,6 +278,7 @@ namespace AionDpsMeter.Services.Services.Session
                         .Where(t => t > activeThreshold)
                         .DefaultIfEmpty(TimeSpan.MaxValue)
                         .Min();
+
                     shouldBeExpiring = shortest <= expiringThreshold;
                 }
 
@@ -266,24 +308,24 @@ namespace AionDpsMeter.Services.Services.Session
             return new Result(activated, deactivated, expiring, changed);
         }
 
-        private void Raise(Result r)
+        private void Raise(Result result)
         {
-            foreach (var id in r.Activated)
+            foreach (var id in result.Activated)
             {
                 BuffActivated?.Invoke(this, id);
             }
 
-            foreach (var id in r.Deactivated)
+            foreach (var id in result.Deactivated)
             {
                 BuffDeactivated?.Invoke(this, id);
             }
 
-            foreach (var id in r.Expiring)
+            foreach (var id in result.Expiring)
             {
                 BuffExpiring?.Invoke(this, id);
             }
 
-            if (r.Changed)
+            if (result.Changed)
             {
                 StateChanged?.Invoke(this, EventArgs.Empty);
             }
@@ -299,7 +341,7 @@ namespace AionDpsMeter.Services.Services.Session
                     AppliedAtUtc = c.AppliedAtUtc,
                     LastUpdatedAtUtc = c.LastUpdatedAtUtc,
                     TotalDuration = c.ExpiresAtUtc - c.AppliedAtUtc,
-                    TimeLeft = c.ExpiresAtUtc - now,
+                    TimeLeft = c.ExpiresAtUtc - now
                 })
                 .OrderByDescending(c => c.TimeLeft)
                 .ToList();
@@ -312,7 +354,7 @@ namespace AionDpsMeter.Services.Services.Session
                 Threshold = 1,
                 StackCount = casts.Count,
                 IsThresholdReached = casts.Count >= 1,
-                Casts = casts,
+                Casts = casts
             };
         }
 
