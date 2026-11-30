@@ -263,13 +263,13 @@
             
             <div class="settings-section-label">SINGLE BUFF PROC OVERLAY</div>
                 
-            <SettingRow Title="Enable buff proc overlay" Description="Overlay when selected buff is active">
+            <SettingRow Title="Enable buff proc overlay" Description="Overlay when selected buff is active" IsLast="true">
                 <ValueSlot>
                     <ToggleSwitch Checked="settings.EnableInsigniaProcOverlay" CheckedChanged="v => SetInsigniaProcOverlayEnabled(v)" />
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Tracked buff" Description="Single buff that will be tracked">
+            <SettingRow Title="Tracked buff" Description="Single buff that will be tracked"  IsLast="true">
                 <ValueSlot>
                     <div class="skill-tiles">
                         @foreach (var skill in TrackedInsigniaProcSkills)
@@ -351,7 +351,7 @@
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Overlay color" Description="Color of the proc overlay">
+            <SettingRow Title="Overlay color" Description="Color of the proc overlay" IsLast="true">
                 <ValueSlot>
                     <div class="insignia-color-row">
                         <input type="color" class="color-input" value="@settings.InsigniaProcOverlaySettings.Color" @oninput="OnInsigniaProcColorInput" />
@@ -371,7 +371,7 @@
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Active threshold" Description="Remaining seconds after which buff is considered inactive">
+            <SettingRow Title="Active threshold" Description="Remaining seconds after which buff is considered inactive" IsLast="true">
                 <ValueSlot>
                     <div class="number-field-wrap">
                         <input class="number-field" type="text" inputmode="decimal" maxlength="5"
@@ -397,13 +397,13 @@
 
             <div class="settings-section-label settings-section-label--spaced">BUFF OVERLAY</div>
 
-            <SettingRow Title="Enabled" Description="Show a floating overlay with active buff timers">
+            <SettingRow Title="Enabled" Description="Show a floating overlay with active buff timers" IsLast="true">
                 <ValueSlot>
                     <ToggleSwitch Checked="settings.BufOverlaySettings.Enabled" CheckedChanged="v => SetBuffOverlayEnabled(v)" />
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Sort Order" Description="How tracked buffs are ordered by remaining time">
+            <SettingRow Title="Sort Order" Description="How tracked buffs are ordered by remaining time"  IsLast="true">
                 <ValueSlot>
                     <div class="segmented">
                         @foreach (var option in _orderOptions)
@@ -418,7 +418,7 @@
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Icon Size" Description="Size of each buff icon (20–50px)">
+            <SettingRow Title="Icon Size" Description="Size of each buff icon (20–50px)" IsLast="true">
                 <ValueSlot>
                     <div class="slider-field">
                         <input type="range" min="20" max="50" step="1"
@@ -517,13 +517,13 @@
                 Skill cooldown overlay settings are coming soon.
             </div> *@
             
-            <SettingRow Title="Enabled" Description="Show a floating overlay with active skill cd timers">
+            <SettingRow Title="Enabled" Description="Show a floating overlay with active skill cd timers" IsLast="true">
                 <ValueSlot>
                     <ToggleSwitch Checked="settings.SkillCdOverlaySettings.Enabled" CheckedChanged="v => SetSkillOverlayEnabled(v)" />
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Sort Order" Description="How tracked skills are ordered by remaining cd time">
+            <SettingRow Title="Sort Order" Description="How tracked skills are ordered by remaining cd time"  IsLast="true">
                 <ValueSlot>
                     <div class="segmented">
                         @foreach (var option in _orderOptions)
@@ -538,7 +538,7 @@
                 </ValueSlot>
             </SettingRow>
 
-            <SettingRow Title="Icon Size" Description="Size of each skill icon (20–50px)">
+            <SettingRow Title="Icon Size" Description="Size of each skill icon (20–50px)" IsLast="true">
                 <ValueSlot>
                     <div class="slider-field">
                         <input type="range" min="20" max="50" step="1"
