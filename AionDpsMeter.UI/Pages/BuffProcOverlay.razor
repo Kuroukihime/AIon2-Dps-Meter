@@ -73,9 +73,9 @@
 
     .proc-time {
         position: absolute;
-        left: 80px;
-        right: 80px;
-        bottom: 16px;
+        left: 20%;
+        right: 20%;
+        bottom: 20px;
         height: 6px;
         border-radius: 999px;
         overflow: hidden;
@@ -94,13 +94,10 @@
         animation: proc-bar-pulse-filter 1.5s ease-in-out infinite;
     }
 
-    .is-expiring .proc-bar {
-        animation: proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
-        will-change: opacity;
-    }
 
-    .is-active-pulse-enabled.is-active.is-expiring .proc-bar {
-        animation: proc-bar-pulse-filter 1.5s ease-in-out infinite, proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
+    .proc-overlay__inner.is-expiring {
+        animation: proc-bar-expiring-opacity 0.5s ease-in-out infinite alternate;
+        will-change: opacity;
     }
 
     .is-preview .proc-bar {
@@ -113,11 +110,6 @@
 
     .is-preview .proc-time__fill {
         width: 100%;
-    }
-
-    .is-expiring .proc-time {
-        animation: proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
-        will-change: opacity;
     }
 
     @@keyframes proc-bar-pulse-filter {
