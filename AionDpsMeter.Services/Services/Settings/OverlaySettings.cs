@@ -36,6 +36,9 @@ namespace AionDpsMeter.Services.Services.Settings
         [JsonPropertyName("pulseEnabled")]
         public bool PulseEnabled { get; set; } = true;
 
+        [JsonPropertyName("timeBarEnabled")]
+        public bool TimeBarEnabled { get; set; } = true;
+
 
     }
 }

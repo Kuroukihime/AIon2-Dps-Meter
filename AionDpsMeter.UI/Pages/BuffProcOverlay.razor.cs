@@ -6,6 +6,7 @@ using AionDpsMeter.UI.Services.Windowing;
 using Microsoft.AspNetCore.Components;
 using Microsoft.AspNetCore.Components.Web;
 using System.Text.RegularExpressions;
+using System.Threading;
 
 namespace AionDpsMeter.UI.Pages
 {
@@ -27,6 +28,8 @@ namespace AionDpsMeter.UI.Pages
 
         private bool isBuffActive;
         private bool isBuffExpiring;
+        private double procProgressPercent;
+        private CancellationTokenSource? refreshCts;
 
         [Parameter]
         public string Color { get; set; } = DefaultColor;
@@ -63,6 +66,12 @@ namespace AionDpsMeter.UI.Pages
         private bool PulseEnabled =>
             settingsService.InsigniaProcOverlaySettings.PulseEnabled;
 
+        private bool TimeBarEnabled =>
+            settingsService.InsigniaProcOverlaySettings.TimeBarEnabled;
+
+        private string ProcTimeStyle =>
+            $"--proc-time-progress:{procProgressPercent.ToString("0.##", System.Globalization.CultureInfo.InvariantCulture)}%;";
+
         private int? TrackedBuffId => buffStackTracker.TrackedBuffId;
 
         protected override void OnInitialized()
@@ -77,7 +86,35 @@ namespace AionDpsMeter.UI.Pages
             settingsService.SettingsChanged += OnSettingsChanged;
             windowHelper.WindowStateUpdated += OnWindowStateUpdated;
 
+            refreshCts = new CancellationTokenSource();
+            _ = RunRefreshTimerAsync(refreshCts.Token);
+
             SyncStateFromTracker();
+        }
+
+        private async Task RunRefreshTimerAsync(CancellationToken cancellationToken)
+        {
+            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
+
+            try
+            {
+                while (await timer.WaitForNextTickAsync(cancellationToken))
+                {
+                    await InvokeAsync(() =>
+                    {
+                        if (!isBuffActive)
+                        {
+                            return;
+                        }
+
+                        SyncStateFromTracker();
+                        StateHasChanged();
+                    });
+                }
+            }
+            catch (OperationCanceledException)
+            {
+            }
         }
 
       
@@ -125,6 +162,7 @@ namespace AionDpsMeter.UI.Pages
             {
                 isBuffActive = false;
                 isBuffExpiring = false;
+                procProgressPercent = 0;
                 return;
             }
 
@@ -132,6 +170,21 @@ namespace AionDpsMeter.UI.Pages
                 .FirstOrDefault(b => b.BuffId == trackedBuffId.Value);
 
             isBuffActive = state is not null;
+
+            if (!isBuffActive)
+            {
+                procProgressPercent = 0;
+            }
+            else
+            {
+                var maxRatio = state!.Casts
+                    .Where(c => c.CastDuration > TimeSpan.Zero)
+                    .Select(c => c.TimeLeft.TotalMilliseconds / c.CastDuration.TotalMilliseconds)
+                    .DefaultIfEmpty(0)
+                    .Max();
+
+                procProgressPercent = Math.Clamp(maxRatio * 100d, 0d, 100d);
+            }
 
             if (!isBuffActive ||
                 buffStackTracker.ExpiringThreshold <= TimeSpan.Zero)
@@ -167,6 +220,10 @@ namespace AionDpsMeter.UI.Pages
 
             settingsService.SettingsChanged -= OnSettingsChanged;
             windowHelper.WindowStateUpdated -= OnWindowStateUpdated;
+
+            refreshCts?.Cancel();
+            refreshCts?.Dispose();
+            refreshCts = null;
         }
     }
 }

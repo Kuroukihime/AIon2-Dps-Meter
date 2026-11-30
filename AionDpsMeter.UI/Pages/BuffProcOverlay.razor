@@ -6,6 +6,12 @@
         <div class="proc-overlay__inner @(isBuffActive ? "is-active" : "is-preview") @(isBuffExpiring ? "is-expiring" : "") @(PulseEnabled ? "is-active-pulse-enabled" : "")">
             <div class="proc-bar proc-bar--left"><div class="proc-bar__tex"></div></div>
             <div class="proc-bar proc-bar--right"><div class="proc-bar__tex"></div></div>
+            @if (TimeBarEnabled)
+            {
+                <div class="proc-time">
+                    <div class="proc-time__fill" style="@ProcTimeStyle"></div>
+                </div>
+            }
         </div>
     </div>
 }
@@ -43,7 +49,6 @@
         width: 40px;
         filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 7px var(--proc-color));
         padding: 10px;
-
     }
 
     .proc-bar--left {
@@ -66,6 +71,25 @@
         mask-composite: subtract;
     }
 
+    .proc-time {
+        position: absolute;
+        left: 80px;
+        right: 80px;
+        bottom: 16px;
+        height: 6px;
+        border-radius: 999px;
+        overflow: hidden;
+    }
+
+    .proc-time__fill {
+        width: var(--proc-time-progress, 0%);
+        height: 100%;
+        border-radius: inherit;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--proc-color) 45%, white) 0%, var(--proc-color) 100%);
+        box-shadow: 0 0 4px var(--proc-color), 0 0 8px color-mix(in srgb, var(--proc-color) 65%, white);
+        transition: width 0.1s linear;
+    }
+
     .is-active-pulse-enabled.is-active .proc-bar {
         animation: proc-bar-pulse-filter 1.5s ease-in-out infinite;
     }
@@ -81,6 +105,19 @@
 
     .is-preview .proc-bar {
         opacity: 0.5;
+    }
+
+    .is-preview .proc-time {
+        opacity: 0.5;
+    }
+
+    .is-preview .proc-time__fill {
+        width: 100%;
+    }
+
+    .is-expiring .proc-time {
+        animation: proc-bar-expiring-opacity 0.8s ease-in-out infinite alternate;
+        will-change: opacity;
     }
 
     @@keyframes proc-bar-pulse-filter {
@@ -99,7 +136,7 @@
         }
 
         100% {
-            opacity: 0.15; 
+            opacity: 0.15;
         }
     }
 </style>

@@ -12,6 +12,7 @@ namespace AionDpsMeter.Services.Services.Session
             public required DateTime AppliedAtUtc { get; init; }
             public DateTime LastUpdatedAtUtc { get; set; }
             public DateTime ExpiresAtUtc { get; set; }
+            public TimeSpan CastDuration { get; set; }
         }
 
         private sealed class BuffEntry
@@ -138,6 +139,7 @@ namespace AionDpsMeter.Services.Services.Session
 
                         cast.ExpiresAtUtc = newExpiresAt;
                         cast.LastUpdatedAtUtc = now;
+                        cast.CastDuration = duration;
                     }
 
                     if (!buff.Casts.TryGetValue(buffEvent.CastId, out var existingCast)
@@ -148,7 +150,8 @@ namespace AionDpsMeter.Services.Services.Session
                             CastId = buffEvent.CastId,
                             AppliedAtUtc = now,
                             LastUpdatedAtUtc = now,
-                            ExpiresAtUtc = newExpiresAt
+                            ExpiresAtUtc = newExpiresAt,
+                            CastDuration = duration
                         };
                     }
 
@@ -342,6 +345,7 @@ namespace AionDpsMeter.Services.Services.Session
                     CastId = c.CastId,
                     AppliedAtUtc = c.AppliedAtUtc,
                     LastUpdatedAtUtc = c.LastUpdatedAtUtc,
+                    CastDuration = c.CastDuration,
                     TotalDuration = c.ExpiresAtUtc - c.AppliedAtUtc,
                     TimeLeft = c.ExpiresAtUtc - now
                 })

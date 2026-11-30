@@ -512,5 +512,12 @@ namespace AionDpsMeter.UI.Pages
             settings.InsigniaProcOverlaySettings = s;
         }
 
+        private void SetInsigniaProcTimeBarEnabled(bool value)
+        {
+            var s = settings.InsigniaProcOverlaySettings;
+            s.TimeBarEnabled = value;
+            settings.InsigniaProcOverlaySettings = s;
+        }
+
     }
 }

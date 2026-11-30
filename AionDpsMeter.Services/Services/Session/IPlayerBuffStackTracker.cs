@@ -7,6 +7,7 @@ namespace AionDpsMeter.Services.Services.Session
         public required int CastId { get; init; }
         public required DateTime AppliedAtUtc { get; init; }
         public required DateTime LastUpdatedAtUtc { get; init; }
+        public required TimeSpan CastDuration { get; init; }
         public required TimeSpan TotalDuration { get; init; }
         public required TimeSpan TimeLeft { get; init; }
     }
