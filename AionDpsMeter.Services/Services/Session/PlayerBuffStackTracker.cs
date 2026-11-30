@@ -129,12 +129,14 @@ namespace AionDpsMeter.Services.Services.Session
                 }
                 else
                 {
+                    var newExpiresAt = now + duration;
+
                     foreach (var cast in buff.Casts.Values)
                     {
                         if (cast.ExpiresAtUtc <= now)
                             continue;
 
-                        cast.ExpiresAtUtc += duration;
+                        cast.ExpiresAtUtc = newExpiresAt;
                         cast.LastUpdatedAtUtc = now;
                     }
 
@@ -146,7 +148,7 @@ namespace AionDpsMeter.Services.Services.Session
                             CastId = buffEvent.CastId,
                             AppliedAtUtc = now,
                             LastUpdatedAtUtc = now,
-                            ExpiresAtUtc = now + duration
+                            ExpiresAtUtc = newExpiresAt
                         };
                     }
 
@@ -273,13 +275,13 @@ namespace AionDpsMeter.Services.Services.Session
 
                 if (shouldBeActive && expiringThreshold > TimeSpan.Zero)
                 {
-                    var shortest = buff.Casts.Values
+                    var remaining = buff.Casts.Values
                         .Select(c => c.ExpiresAtUtc - now)
-                        .Where(t => t > activeThreshold)
-                        .DefaultIfEmpty(TimeSpan.MaxValue)
-                        .Min();
+                        .DefaultIfEmpty(TimeSpan.Zero)
+                        .Max();
 
-                    shouldBeExpiring = shortest <= expiringThreshold;
+                    shouldBeExpiring = remaining > activeThreshold
+                                       && remaining <= expiringThreshold;
                 }
 
                 if (shouldBeExpiring && !buff.IsExpiring)
