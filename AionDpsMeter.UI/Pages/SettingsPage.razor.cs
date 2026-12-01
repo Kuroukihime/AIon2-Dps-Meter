@@ -10,7 +10,7 @@ namespace AionDpsMeter.UI.Pages
 {
     partial class SettingsPage(IAppSettingsService settings, WindowHelper windowHelper, IWindowManagerService windowManager) : IDisposable
     {
-        private const string DefaultInsigniaProcOverlayColor = "#A814B5";
+        private const string DefaultInsigniaProcOverlayColor = "#a855f7";
         private List<Skill> AllSkills  => FilteredSkills();
 
         private int _windowOpacityPercent;

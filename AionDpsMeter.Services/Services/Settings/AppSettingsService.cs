@@ -59,7 +59,7 @@ namespace AionDpsMeter.Services.Services.Settings
                 lock (_lock)
                 {
                     value.TrackedIdList = value.TrackedIdList.Take(1).ToList();
-                    value.Color = NormalizeHexColor(value.Color, "#A814B5");
+                    value.Color = NormalizeHexColor(value.Color, "#a855f7");
                     value.ExpiringThresholdSeconds = Math.Max(0, value.ExpiringThresholdSeconds);
                     value.ActiveThresholdSeconds = Math.Max(0, value.ActiveThresholdSeconds);
                     _data.InsigniaProcOverlaySettings = value;
