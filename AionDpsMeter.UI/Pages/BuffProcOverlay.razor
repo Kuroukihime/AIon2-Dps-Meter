@@ -3,13 +3,53 @@
 @if (ShouldShowOverlay)
 {
     <div class="proc-overlay @(IsEditable ? "editable" : "")" style="@RootStyle" @onmousedown="BeginDrag">
-        <div class="proc-overlay__inner @(isBuffActive ? "is-active" : "is-preview") @(isBuffExpiring ? "is-expiring" : "") @(PulseEnabled ? "is-active-pulse-enabled" : "")">
-            <div class="proc-bar proc-bar--left"><div class="proc-bar__tex"></div></div>
-            <div class="proc-bar proc-bar--right"><div class="proc-bar__tex"></div></div>
+        <div class="proc-overlay__inner @(isBuffActive ? "is-active" : "is-preview") @(isBuffExpiring ? "is-expiring" : "") @(PulseEnabled ? "is-active-pulse-enabled" : "") @(TimeBarEnabled ? "has-time-bar" : "drain-arcs")"
+             style="@(isBuffActive ? ProcTimeStyle : null)">
+
+            @foreach (var side in new[] { "left", "right" })
+            {
+                <div class="proc-arc proc-arc--@(side)">
+                    <svg class="proc-arc__frame" viewBox="0 0 90 400" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="proc-arc-line-@(side)" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="400">
+                                <stop offset="0" class="stop-edge" />
+                                <stop offset="0.25" class="stop-mid" />
+                                <stop offset="0.5" class="stop-bright" />
+                                <stop offset="0.75" class="stop-mid" />
+                                <stop offset="1" class="stop-edge" />
+                            </linearGradient>
+                        </defs>
+                        <path class="arc-track" d="M 60 36 C 28 128, 28 272, 60 364 L 68 356 C 40 268, 40 132, 68 44 Z" />
+                        <path class="arc-track-line" fill="none" d="M 60 36 C 28 128, 28 272, 60 364 L 68 356 C 40 268, 40 132, 68 44 Z" />
+                        <path d="M 68 12 L 54 24 C 16 120, 16 280, 54 376 L 68 388"
+                              fill="none" stroke="url(#proc-arc-line-@(side))" stroke-width="2.5" stroke-linecap="round" />
+                        <path class="arc-ticks" fill="none" d="M 74 68 C 52 145, 52 255, 74 332" />
+                        <polygon class="arc-cap" points="56,22 68,12 72,16 60,26" />
+                        <polygon class="arc-cap" points="56,378 68,388 72,384 60,374" />
+                    </svg>
+
+                    <svg class="proc-arc__lit" viewBox="0 0 90 400" preserveAspectRatio="none" aria-hidden="true">
+                        <defs>
+                            <linearGradient id="proc-arc-fill-@(side)" x1="0" y1="0" x2="1" y2="0">
+                                <stop offset="0" class="fill-outer" />
+                                <stop offset="0.6" class="fill-main" />
+                                <stop offset="1" class="fill-inner" />
+                            </linearGradient>
+                        </defs>
+                        <path d="M 60 36 C 28 128, 28 272, 60 364 L 68 356 C 40 268, 40 132, 68 44 Z"
+                              fill="url(#proc-arc-fill-@(side))" stroke="url(#proc-arc-line-@(side))" stroke-width="1" />
+                        <path class="arc-core" fill="none" d="M 68 44 C 40 132, 40 268, 68 356" />
+                    </svg>
+                </div>
+            }
+
             @if (TimeBarEnabled)
             {
                 <div class="proc-time">
-                    <div class="proc-time__fill" style="@ProcTimeStyle"></div>
+                    <div class="proc-time__ticks"></div>
+                    <div class="proc-time__track">
+                        <div class="proc-time__fill"></div>
+                    </div>
                 </div>
             }
         </div>
@@ -18,6 +58,9 @@
 
 <style>
     .proc-overlay {
+        --proc-bright: color-mix(in srgb, var(--proc-color) 22%, white);
+        --proc-mid: color-mix(in srgb, var(--proc-color) 60%, white);
+        --proc-glow: color-mix(in srgb, var(--proc-color) 65%, transparent);
         position: relative;
         width: 100%;
         height: 100%;
@@ -34,6 +77,7 @@
         }
 
     .proc-overlay__inner {
+        --proc-time-progress: 100%;
         position: relative;
         width: 100%;
         height: 100%;
@@ -42,83 +86,200 @@
     }
 
 
-    .proc-bar {
+    .proc-arc {
         position: absolute;
-        top: 0;
-        height: calc(100% - 20px);
-        width: 40px;
-        filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 7px var(--proc-color));
-        padding: 10px;
+        top: 6px;
+        bottom: 6px;
+        width: clamp(72px, 12%, 130px);
     }
 
-    .proc-bar--left {
-        left: 6px;
+    .proc-arc--left {
+        left: 4px;
     }
 
-    .proc-bar--right {
-        right: 6px;
+    .proc-arc--right {
+        right: 4px;
         transform: scaleX(-1);
     }
 
-
-    .proc-bar__tex {
+    .proc-arc svg {
+        position: absolute;
+        inset: 0;
         width: 100%;
         height: 100%;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--proc-color) 40%, white) 0%, var(--proc-color) 45%, transparent 100%);
-        -webkit-mask-image: radial-gradient(ellipse 100% 50% at 100% 50%, #000 98%, transparent 100%), radial-gradient(ellipse 100% 50% at 125% 50%, #000 98%, transparent 100%);
-        mask-image: radial-gradient(ellipse 100% 50% at 100% 50%, #000 98%, transparent 100%), radial-gradient(ellipse 100% 50% at 125% 50%, #000 98%, transparent 100%);
-        -webkit-mask-composite: source-out;
-        mask-composite: subtract;
+        overflow: visible;
     }
+
+    .proc-arc path,
+    .proc-arc polygon {
+        vector-effect: non-scaling-stroke;
+    }
+
+    .proc-arc__frame,
+    .proc-arc__lit {
+        filter: drop-shadow(0 0 4px var(--proc-glow)) drop-shadow(0 0 9px var(--proc-glow));
+    }
+
+    .arc-track {
+        fill: color-mix(in srgb, var(--proc-color) 14%, transparent);
+    }
+
+    .arc-track-line {
+        stroke: color-mix(in srgb, var(--proc-color) 55%, transparent);
+        stroke-width: 1;
+    }
+
+    .arc-ticks {
+        stroke: var(--proc-bright);
+        stroke-opacity: 0.5;
+        stroke-width: 1.2;
+        stroke-dasharray: 2 6;
+    }
+
+    .arc-cap {
+        fill: var(--proc-bright);
+    }
+
+
+    .stop-edge {
+        stop-color: var(--proc-color);
+        stop-opacity: 0.35;
+    }
+
+    .stop-mid {
+        stop-color: var(--proc-mid);
+        stop-opacity: 0.95;
+    }
+
+    .stop-bright {
+        stop-color: var(--proc-bright);
+        stop-opacity: 1;
+    }
+
+    .fill-outer {
+        stop-color: var(--proc-color);
+        stop-opacity: 0.55;
+    }
+
+    .fill-main {
+        stop-color: var(--proc-color);
+        stop-opacity: 0.9;
+    }
+
+    .fill-inner {
+        stop-color: var(--proc-mid);
+        stop-opacity: 0.95;
+    }
+
+    .arc-core {
+        stroke: var(--proc-bright);
+        stroke-width: 1.6;
+        stroke-linecap: round;
+        stroke-opacity: 0.9;
+    }
+
+
+    .drain-arcs .proc-arc__lit {
+        clip-path: inset(calc((100% - var(--proc-time-progress)) / 2) -48px);
+        transition: clip-path 0.08s linear;
+    }
+
+ 
 
     .proc-time {
         position: absolute;
-        left: 20%;
-        right: 20%;
-        bottom: 20px;
-        height: 6px;
+        left: 22%;
+        right: 22%;
+        bottom: 14px;
+        display: flex;
+        flex-direction: column;
+        gap: 5px;
+    }
+
+    .proc-time__ticks {
+        height: 7px;
+        width: 100%;
+        opacity: 0.5;
+        background-image: repeating-linear-gradient(to right, var(--proc-bright) 0, var(--proc-bright) 1px, transparent 1px, transparent 25%), repeating-linear-gradient(to right, var(--proc-color) 0, var(--proc-color) 1px, transparent 1px, transparent 5%);
+        background-size: 100% 7px, 100% 3px;
+        background-position: bottom left;
+        background-repeat: no-repeat;
+    }
+
+    .proc-time__track {
+        position: relative;
+        width: 100%;
+        height: 8px;
+        box-sizing: border-box;
         border-radius: 999px;
-        overflow: hidden;
+        background: color-mix(in srgb, var(--proc-color) 14%, transparent);
+        border: 1px solid color-mix(in srgb, var(--proc-mid) 40%, transparent);
+        box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.6);
     }
 
     .proc-time__fill {
-        width: var(--proc-time-progress, 0%);
+        position: relative;
         height: 100%;
-        border-radius: inherit;
-        background: linear-gradient(90deg, color-mix(in srgb, var(--proc-color) 45%, white) 0%, var(--proc-color) 100%);
-        box-shadow: 0 0 4px var(--proc-color), 0 0 8px color-mix(in srgb, var(--proc-color) 65%, white);
+        width: var(--proc-time-progress, 100%);
+        border-radius: 999px;
+        background: linear-gradient(90deg, color-mix(in srgb, var(--proc-color) 35%, transparent) 0%, var(--proc-color) 70%, var(--proc-bright) 100%);
+        box-shadow: 0 0 10px var(--proc-glow);
         transition: width 0.1s linear;
     }
 
-    .is-active-pulse-enabled.is-active .proc-bar {
-        animation: proc-bar-pulse-filter 1.5s ease-in-out infinite;
+       /*  .proc-time__fill::after {
+            content: "";
+            position: absolute;
+            right: -3px;
+            top: 50%;
+            transform: translateY(-50%);
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            background: #fff;
+            box-shadow: 0 0 6px #fff, 0 0 14px var(--proc-bright), 0 0 24px var(--proc-color);
+        } */
+
+  
+
+    .proc-overlay__inner.is-active {
+        animation: proc-appear 0.3s ease-out;
     }
 
+    .is-active-pulse-enabled.is-active .proc-arc__frame,
+    .is-active-pulse-enabled.is-active .proc-arc__lit {
+        animation: proc-arc-pulse 1.5s ease-in-out infinite;
+    }
 
     .proc-overlay__inner.is-expiring {
         animation: proc-bar-expiring-opacity 0.5s ease-in-out infinite alternate;
         will-change: opacity;
     }
 
-    .is-preview .proc-bar {
-        opacity: 0.5;
-    }
-
+    .is-preview .proc-arc,
     .is-preview .proc-time {
         opacity: 0.5;
     }
 
-    .is-preview .proc-time__fill {
-        width: 100%;
+    @@keyframes proc-appear {
+        0% {
+            opacity: 0;
+            filter: brightness(2);
+        }
+
+        100% {
+            opacity: 1;
+            filter: brightness(1);
+        }
     }
 
-    @@keyframes proc-bar-pulse-filter {
+    @@keyframes proc-arc-pulse {
         0%, 100% {
-            filter: drop-shadow(0 0 4px var(--proc-color)) drop-shadow(0 0 7px var(--proc-color));
+            filter: drop-shadow(0 0 4px var(--proc-glow)) drop-shadow(0 0 9px var(--proc-glow));
         }
 
         50% {
-            filter: drop-shadow(0 0 2px var(--proc-color)) drop-shadow(0 0 4px var(--proc-color));
+            filter: drop-shadow(0 0 2px var(--proc-glow)) drop-shadow(0 0 4px var(--proc-glow));
         }
     }
 
