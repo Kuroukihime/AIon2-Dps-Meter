@@ -8,8 +8,8 @@
     <UseWPF>true</UseWPF>
     <AddRazorSupportForMvc>false</AddRazorSupportForMvc>
     <UseRazorSourceGenerator>true</UseRazorSourceGenerator>
-    <AssemblyVersion>1.11.7.347</AssemblyVersion>
-    <FileVersion>1.11.7.347</FileVersion>
+    <AssemblyVersion>1.12.1.363</AssemblyVersion>
+    <FileVersion>1.12.1.363</FileVersion>
     <ApplicationIcon>ICON_CH_SKILL_006.ico</ApplicationIcon>
   </PropertyGroup>
 
