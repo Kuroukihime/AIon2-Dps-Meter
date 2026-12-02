@@ -64,6 +64,7 @@ namespace AionDpsMeter.UI.Pages
         private void OnLiveStateChanged(object? sender, EventArgs e) =>
             InvokeAsync(StateHasChanged);
 
+
         private void OnSettingsChanged(object? sender, EventArgs e)
         {
             settings = appSettingsService.SkillCdOverlaySettings;
@@ -75,8 +76,6 @@ namespace AionDpsMeter.UI.Pages
             if (!IsEditable) return;
             windowManager.Drag(WindowKey.SkillCdOverlay);
         }
-
-      
 
         private string ContainerStyle
         {
@@ -98,12 +97,12 @@ namespace AionDpsMeter.UI.Pages
             $"height: {settings.IconSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;";
 
         private string CdTextStyle =>
-            $"font-size: { (settings.IconSize / 3).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
+            $"font-size: { (settings.IconSize / 2.2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
 
         private static string FormatTimeLeft(TimeSpan timeLeft)
         {
-            var seconds = Math.Max(0, timeLeft.TotalSeconds);
-            return seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            var seconds = Math.Ceiling(Math.Max(0, timeLeft.TotalSeconds));
+            return seconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
 

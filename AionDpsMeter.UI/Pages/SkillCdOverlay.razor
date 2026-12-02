@@ -8,17 +8,16 @@
         <div class="timed-icon-overlay__track" style="@TrackStyle">
             @foreach (var item in displayedItems)
             {
-                if (item.TimeLeft > TimeSpan.FromMilliseconds(50))
-                {
-                    <div class="timed-icon-overlay__icon @(item.IsExpiring ? "blink" : "")"
-                    style="@IconStyle">
+                <div class="timed-icon-overlay__icon @(item.IsExpiring ? "blink" : "")"
+                     style="@IconStyle">
 
-                        <img src="@item.IconUrl" draggable="false" />
-                        <span class="timed-icon-overlay__time" style="@CdTextStyle">
-                            @FormatTimeLeft(item.TimeLeft)
-                        </span>
-                    </div>
-                }
+                    <img src="@item.IconUrl" draggable="false" />
+                    <span class="timed-icon-overlay__time" style="@CdTextStyle">
+                        @FormatTimeLeft(item.TimeLeft)
+                    </span>
+
+               
+                </div>
             }
         </div>
     </div>

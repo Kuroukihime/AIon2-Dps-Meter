@@ -67,3 +67,26 @@
         background-position: 0% 0%;
     }
 }
+
+body::after {
+    content: "";
+    position: fixed;
+    left: 0;
+    top: 0;
+    width: 1px;
+    height: 1px;
+    opacity: 0.01;
+    background: #000;
+    animation: keepalive 1s linear infinite;
+    pointer-events: none;
+}
+
+@keyframes keepalive {
+    from {
+        transform: translateX(0);
+    }
+
+    to {
+        transform: translateX(1px);
+    }
+}
