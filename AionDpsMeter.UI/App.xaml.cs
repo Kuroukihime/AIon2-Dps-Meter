@@ -53,6 +53,7 @@ namespace AionDpsMeter.UI
                     services.AddSingleton<EntityTracker>();
                     services.AddKeyedSingleton<ITimedEventTracker, BuffTimedEventTracker>("Buffs");
                     services.AddKeyedSingleton<ITimedEventTracker, SkillCdTimedEventTracker>("SkillCdUpdate");
+                    services.AddSingleton<IPlayerBuffStackTracker, PlayerBuffStackTracker>();
                     services.AddSingleton<CombatSessionManager>();
                     services.AddPacketProcessingRouting();
                     services.AddSingleton<IPacketService, PacketPipelineService>();
@@ -72,7 +73,7 @@ namespace AionDpsMeter.UI
 
         private static void ConfigureWebView2Arguments()
         {
-            const string requiredArguments = "--disable-features=BackgroundHtmlParserBudget,CalculateNativeWinOcclusion,IntensiveWakeUpThrottling --disable-backgrounding-occluded-windows --disable-renderer-backgrounding";
+            const string requiredArguments = "--disable-features=CalculateNativeWinOcclusion --disable-backgrounding-occluded-windows --disable-renderer-backgrounding --disable-background-timer-throttling";
 
             var existingArguments = Environment.GetEnvironmentVariable("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS", EnvironmentVariableTarget.Process);
             var combinedArguments = string.IsNullOrWhiteSpace(existingArguments)

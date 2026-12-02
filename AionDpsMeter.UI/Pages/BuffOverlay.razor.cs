@@ -1,10 +1,12 @@
-﻿using AionDpsMeter.Core.GameData.Services;
+﻿using System.Windows.Navigation;
+using AionDpsMeter.Core.GameData.Services;
 using AionDpsMeter.Core.Windowing;
 using AionDpsMeter.Services.Services.Settings;
 using AionDpsMeter.Services.Services.Timed;
 using AionDpsMeter.UI.Services.Windowing;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.Extensions.DependencyInjection;
+using static MaterialDesignThemes.Wpf.Theme.ToolBar;
 
 
 namespace AionDpsMeter.UI.Pages
@@ -58,7 +60,6 @@ namespace AionDpsMeter.UI.Pages
         }
 
 
-
         private void OnSettingsChanged(object? sender, EventArgs e)
         {
             settings = appSettingsService.BufOverlaySettings;
@@ -93,11 +94,11 @@ namespace AionDpsMeter.UI.Pages
             $"height: {settings.IconSize.ToString(System.Globalization.CultureInfo.InvariantCulture)}px;";
 
         private string CdTextStyle =>
-            $"font-size: {(settings.IconSize / 3).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
+            $"font-size: {(settings.IconSize / 2.2).ToString("0", System.Globalization.CultureInfo.InvariantCulture)}px";
         private static string FormatTimeLeft(TimeSpan timeLeft)
         {
-            var seconds = Math.Max(0, timeLeft.TotalSeconds);
-            return seconds.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture);
+            var seconds = Math.Ceiling(Math.Max(0, timeLeft.TotalSeconds));
+            return seconds.ToString("0", System.Globalization.CultureInfo.InvariantCulture);
         }
 
 

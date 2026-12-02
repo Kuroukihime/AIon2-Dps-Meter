@@ -657,6 +657,28 @@
     cursor: pointer;
 }
 
+.insignia-color-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.insignia-reset-btn {
+    padding: 4px 8px;
+    font-size: 11px;
+    font-family: var(--font-ui);
+    color: var(--text);
+    background: var(--panel);
+    border: 1px solid var(--line-strong);
+    border-radius: 4px;
+    cursor: pointer;
+}
+
+    .insignia-reset-btn:hover {
+        background: var(--panel-raised);
+        border-color: #3A4150;
+    }
+
 /* ---------------- Reduced motion ---------------- */
 
 @media (prefers-reduced-motion: reduce) {
