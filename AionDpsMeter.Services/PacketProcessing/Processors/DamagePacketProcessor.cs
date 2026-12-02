@@ -28,7 +28,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             this.sessionManager = sessionManager;
         }
 
-      
+
         public void Process(Packet packet)
         {
             var parsed = Parse(packet.Data);
@@ -95,33 +95,40 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             reader.ReadU16();    //opcode
 
             var targetId = reader.ReadVarInt();
-            var mask =reader.ReadVarInt();
+            var mask = reader.ReadU16();
             var switchValue = ProcessSwitchValue((int)mask);
             if (switchValue < 0) return Fail(PacketProcessResult.SWITH_VALUE_ERROR);
-            reader.ReadVarInt(); // unkown flag
             var actorId = reader.ReadVarInt();
-
             if (actorId == targetId) return Fail(PacketProcessResult.ACTORID_EQUALS_TARGETID);
-
             var skillCode = reader.ReadU32();
             if (!DataValidationHelper.IsReasonableSkillCode((int)skillCode)) return Fail(PacketProcessResult.SKILLCODE_ERROR);
-            reader.ReadU8(); // unknown
-            var damageType = reader.ReadVarInt();
-            var specialFlags = ReadSpecialBytesBlock(reader, switchValue);
-            var unknownVarInt = reader.ReadVarInt(); // unknown
-            var damage = reader.ReadVarInt();
+            reader.ReadU8(); // SkillActionUid
+            if ((mask & 0x01) != 0)
+            {
+                reader.ReadU32();
+            }
+            var damageType = reader.ReadU8();
+            var specialFlags = ReadSpecialBytesBlock(reader, mask);
+            var unknownVarInt = reader.ReadVarInt();
 
-            if ((mask & 0x0F) == 4) reader.ReadVarInt();
-
+            uint damage = 0;
+            if ((mask & 0x04) != 0)
+            {
+                damage = reader.ReadVarInt();
+            }
+            if ((mask & 0x08) != 0)
+            {
+                reader.ReadU32();
+            }
             int extraHitsCount = 0;
             List<int> multihitDamageList = new List<int>();
             if ((mask & 0x20) != 0)
             {
-               extraHitsCount = (int)reader.ReadVarInt();
-               for (int i = 0; i < extraHitsCount; i++)
-               {
-                   multihitDamageList.Add((int)reader.ReadVarInt());
-               }
+                extraHitsCount = (int)reader.ReadVarInt();
+                for (int i = 0; i < extraHitsCount; i++)
+                {
+                    multihitDamageList.Add((int)reader.ReadVarInt());
+                }
             }
 
             var data = new DamagePacketData
@@ -154,20 +161,15 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             return switchVal;
         }
 
-        private SpecialFlags ReadSpecialBytesBlock(PacketReader reader, int switchValue)
+        private SpecialFlags ReadSpecialBytesBlock(PacketReader reader, int mask)
         {
             SpecialFlags flags = default;
             byte attackDirectionType = 0;
             byte damageFlagByte = 0;
-            if (switchValue == 4)
+            if ((mask & 0x02) != 0)
             {
-                if (reader.Remaining < 8) throw new PacketProcessException("Not enough bytes remaining for special flags");
-            }
-            else
-            {
-                if (reader.Remaining < 12) throw new PacketProcessException("Not enough bytes remaining for special flags");
                 damageFlagByte = reader.ReadU8();
-                reader.ReadU8(); // unknown
+                reader.ReadVarInt(); // RestorationHp
                 attackDirectionType = reader.ReadU8();
             }
 
@@ -177,11 +179,8 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             flags.IsFrontAttack = (attackDirectionType & 0x02) != 0;
 
             reader.ReadU32(); // unknown
-
-            reader.Skip(4); //unknown tail bytes
-
+            reader.ReadU32(); //unknown tail bytes
             return flags;
-
         }
 
         private static ParsedDamagePacket Fail(PacketProcessResult result) => new(null, result);
@@ -208,7 +207,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
         };
 
 
-        private  class DamagePacketData
+        private class DamagePacketData
         {
             public int TargetId { get; init; }
             public int ActorId { get; init; }
