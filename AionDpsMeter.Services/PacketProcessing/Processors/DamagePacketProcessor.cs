@@ -1,10 +1,8 @@
-using AionDpsMeter.Core.Data;
 using AionDpsMeter.Core.GameData.Services;
 using AionDpsMeter.Core.Models;
 using AionDpsMeter.Services.Models;
 using AionDpsMeter.Services.PacketProcessing.Routing;
 using AionDpsMeter.Services.PacketProcessing.Shared;
-using AionDpsMeter.Services.PacketProcessing.Shared.Exceptions;
 using AionDpsMeter.Services.Services.Entity;
 using AionDpsMeter.Services.Services.Session;
 using Microsoft.Extensions.Logging;
@@ -96,8 +94,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
 
             var targetId = reader.ReadVarInt();
             var mask = reader.ReadU16();
-            var switchValue = ProcessSwitchValue((int)mask);
-            if (switchValue < 0) return Fail(PacketProcessResult.SWITH_VALUE_ERROR);
+            if ((mask & 0x04) == 0) return Fail(PacketProcessResult.SWITH_VALUE_ERROR);
             var actorId = reader.ReadVarInt();
             if (actorId == targetId) return Fail(PacketProcessResult.ACTORID_EQUALS_TARGETID);
             var skillCode = reader.ReadU32();
@@ -112,14 +109,10 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             var unknownVarInt = reader.ReadVarInt();
 
             uint damage = 0;
-            if ((mask & 0x04) != 0)
-            {
-                damage = reader.ReadVarInt();
-            }
-            if ((mask & 0x08) != 0)
-            {
-                reader.ReadU32();
-            }
+            if ((mask & 0x04) != 0) damage = reader.ReadVarInt();
+            if ((mask & 0x08) != 0) reader.ReadU32();
+            if ((mask & 0x10) != 0) reader.ReadBit();
+
             int extraHitsCount = 0;
             List<int> multihitDamageList = new List<int>();
             if ((mask & 0x20) != 0)
@@ -136,7 +129,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                 TargetId = (int)targetId,
                 ActorId = (int)actorId,
                 SkillCode = (int)skillCode,
-                DamageType = (int)damageType,
+                DamageType = damageType,
                 Damage = damage,
                 IsCritical = damageType == CriticalDamageType,
                 IsBackAttack = specialFlags.IsBackAttack,
@@ -153,35 +146,29 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
 
         }
 
-        private int ProcessSwitchValue(int switchVar)
-        {
-            if (switchVar > 255) return -1;
-            int switchVal = switchVar & 0x0F;
-            if (switchVal == 0 || (uint)(switchVal - 4) > 3) return -1;
-            return switchVal;
-        }
-
         private SpecialFlags ReadSpecialBytesBlock(PacketReader reader, int mask)
         {
-            SpecialFlags flags = default;
-            byte attackDirectionType = 0;
-            byte damageFlagByte = 0;
+            SpecialFlags flags = new SpecialFlags();
             if ((mask & 0x02) != 0)
             {
-                damageFlagByte = reader.ReadU8();
+                flags.IsParry = reader.ReadBit();
+                flags.IsParry = reader.ReadBit();
+                flags.IsPerfect = reader.ReadBit();
+                flags.IsDoubleDamage = reader.ReadBit();
+                reader.ReadBit();
+                reader.ReadBit(); //isRestoration
                 reader.ReadVarInt(); // RestorationHp
-                attackDirectionType = reader.ReadU8();
+                reader.ReadBit();
+                var attackAngle = reader.ReadU8();
+                flags.IsBackAttack = (attackAngle & 0x01) != 0;
+                flags.IsFrontAttack = (attackAngle & 0x02) != 0;
             }
-
-            flags = ParseSpecialFlags(damageFlagByte);
-
-            flags.IsBackAttack = (attackDirectionType & 0x01) != 0;
-            flags.IsFrontAttack = (attackDirectionType & 0x02) != 0;
 
             reader.ReadU32(); // unknown
             reader.ReadU32(); //unknown tail bytes
             return flags;
         }
+
 
         private static ParsedDamagePacket Fail(PacketProcessResult result) => new(null, result);
         private record ParsedDamagePacket(DamagePacketData? Data, PacketProcessResult Result)
@@ -193,38 +180,10 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
         {
             public bool IsBackAttack { get; set; }
             public bool IsFrontAttack { get; set; }
-            public bool IsParry { get; init; }
-            public bool IsPerfect { get; init; }
-            public bool IsDoubleDamage { get; init; }
+            public bool IsParry { get; set; }
+            public bool IsPerfect { get; set; }
+            public bool IsDoubleDamage { get; set; }
         }
 
-        private static SpecialFlags ParseSpecialFlags(byte flagByte) => new()
-        {
-            IsBackAttack = (flagByte & 0x01) != 0,
-            IsParry = (flagByte & 0x02) != 0,
-            IsPerfect = (flagByte & 0x04) != 0,
-            IsDoubleDamage = (flagByte & 0x08) != 0
-        };
-
-
-        private class DamagePacketData
-        {
-            public int TargetId { get; init; }
-            public int ActorId { get; init; }
-            public int SkillCode { get; init; }
-            public int DamageType { get; init; }
-            public long Damage { get; init; }
-            public bool IsCritical { get; init; }
-            public bool IsBackAttack { get; init; }
-            public bool IsFrontAttack { get; init; }
-            public bool IsParry { get; init; }
-            public bool IsPerfect { get; init; }
-            public bool IsDoubleDamage { get; init; }
-            public DateTime Timestamp { get; init; } = DateTime.Now;
-            public int UnknownVarInt { get; init; }
-
-            public int MultihitCount { get; init; }
-            public int[] MultihitDamageArray { get; init; } = Array.Empty<int>();
-        }
     }
 }
