@@ -19,6 +19,12 @@
   </ItemGroup>
 
   <ItemGroup>
+    <Content Include="TestData\damage_packets_dump.jsonl">
+      <CopyToOutputDirectory>PreserveNewest</CopyToOutputDirectory>
+    </Content>
+  </ItemGroup>
+
+  <ItemGroup>
     <ProjectReference Include="..\AionDpsMeter.Services\AionDpsMeter.Services.csproj" />
     <ProjectReference Include="..\AionDpsMeter.UI\AionDpsMeter.UI.csproj" />
   </ItemGroup>

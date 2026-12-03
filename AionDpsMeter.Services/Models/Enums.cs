@@ -20,7 +20,7 @@
 
     }
 
-    internal enum PacketProcessResult
+    public enum PacketProcessResult
     {
         WRONG_LENTH_BYTE,
         HEADER_ERROR,
