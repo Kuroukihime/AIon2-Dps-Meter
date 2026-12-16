@@ -187,28 +187,39 @@ namespace AionDpsMeter.UI
 
         private static void AddInlineMarkdown(InlineCollection inlines, string text)
         {
-            var pattern = @"(\*\*(.+?)\*\*|\*(.+?)\*|`(.+?)`)";
-            var parts   = Regex.Split(text, pattern);
+            var pattern = @"\*\*(?<bold>.+?)\*\*|\*(?<italic>.+?)\*|`(?<code>.+?)`";
+            var matches = Regex.Matches(text, pattern);
+            var index   = 0;
 
-            foreach (var part in parts)
+            foreach (Match match in matches)
             {
-                if (string.IsNullOrEmpty(part)) continue;
+                if (match.Index > index)
+                    inlines.Add(new Run(text[index..match.Index]));
 
-                if (part.StartsWith("**") && part.EndsWith("**") && part.Length > 4)
-                    inlines.Add(new Run(part[2..^2]) { FontWeight = FontWeights.Bold });
-                else if (part.StartsWith("`") && part.EndsWith("`") && part.Length > 2)
-                    inlines.Add(new Run(part[1..^1])
+                if (match.Groups["bold"].Success)
+                {
+                    inlines.Add(new Run(match.Groups["bold"].Value) { FontWeight = FontWeights.Bold });
+                }
+                else if (match.Groups["code"].Success)
+                {
+                    inlines.Add(new Run(match.Groups["code"].Value)
                     {
                         FontFamily = new FontFamily("Consolas"),
                         FontSize   = 11,
                         Foreground = new SolidColorBrush(Color.FromRgb(0xCE, 0x91, 0x78)),
                         Background = new SolidColorBrush(Color.FromRgb(0x1E, 0x25, 0x30))
                     });
-                else if (part.StartsWith("*") && part.EndsWith("*") && part.Length > 2)
-                    inlines.Add(new Run(part[1..^1]) { FontStyle = FontStyles.Italic });
-                else if (!Regex.IsMatch(part, pattern))
-                    inlines.Add(new Run(part));
+                }
+                else if (match.Groups["italic"].Success)
+                {
+                    inlines.Add(new Run(match.Groups["italic"].Value) { FontStyle = FontStyles.Italic });
+                }
+
+                index = match.Index + match.Length;
             }
+
+            if (index < text.Length)
+                inlines.Add(new Run(text[index..]));
         }
     }
 
