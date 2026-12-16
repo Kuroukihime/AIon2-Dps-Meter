@@ -12,7 +12,7 @@ namespace AionDpsMeter.UI.Services.Windowing
     public class WindowHelper
     {
         //window states
-        public EventHandler? WindowStateUpdated { get; set; }
+        public event EventHandler? WindowStateUpdated;
         public bool IsBuffEdit { get; private set; }
         public bool IsSkillCdEdit { get; private set; }
         public bool IsBuffProcEdit { get; private set; }
@@ -88,7 +88,7 @@ namespace AionDpsMeter.UI.Services.Windowing
             WindowStateUpdated?.Invoke(this, EventArgs.Empty);
             var win = new BlazorWindow(App.AppHost.Services, typeof(SettingsPage))
             {
-                Width = 500,
+                Width = 680,
                 Height = 900,
             };
             windowManager.Open(WindowKey.Settings, win, isSingleton: true, owner: MainWindow);

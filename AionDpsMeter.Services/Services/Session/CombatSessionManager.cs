@@ -448,6 +448,9 @@ namespace AionDpsMeter.Services.Services.Session
             {
                 if (id == excludeTargetId) continue;
                 entry.CheckIdleTimeout(now);
+
+                // A finished entry holds no session; dropping it keeps the per-event scans from growing with every mob ever hit.
+                if (entry.CurrentSession is null) targetEntries.TryRemove(id, out _);
             }
         }
 
@@ -499,13 +502,7 @@ namespace AionDpsMeter.Services.Services.Session
                     if (entry.CurrentSession is not { } current) continue;
 
                     int result = current.TransferSummonDamage(summonId, ownerId);
-                    if (result == 0)
-                    {
-                        logger.LogWarning(
-                            "Summon late-registration: summon {SummonId} found in target entry {TargetId} but owner player entity {OwnerId} is unknown. Skipping transfer.",
-                            summonId, targetId, ownerId);
-                    }
-                    else if (result > 0)
+                    if (result > 0)
                     {
                         totalTransferred += result;
                         entriesAffected++;
