@@ -51,7 +51,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
         {
             var idMask = r.ReadU8();
             if ((idMask & 0x01) != 0) r.ReadLengthPrefixedString(); //owner name (only for player summoned entities)
-
+            r.Skip(2);
             mobCode = r.ReadU32();
 
             if ((idMask & 0x02) != 0) r.ReadU8();
