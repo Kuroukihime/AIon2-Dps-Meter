@@ -62,6 +62,27 @@ public sealed class CombatHistoryStoreTests
         Assert.Equal(240678147, player.TotalDamage);
         Assert.Equal(240678147, row.TotalDamage);
         Assert.Equal(sessionId, row.SessionId);
+        Assert.Null(row.CurrentPlayerDps);
+
+        store.Save(new HistorySessionSnapshot
+        {
+            SessionId = Guid.NewGuid(),
+            TargetName = "Second Dummy",
+            SessionStart = now,
+            SessionEnd = now.AddMinutes(1),
+            State = SessionState.Completed,
+            PlayerStats =
+            [
+                player,
+                new PlayerStats { PlayerId = 2, IsUser = true, IsIdentified = true, DamagePerSecond = 1234.5 },
+            ],
+        });
+        store.FlushPendingSaves();
+
+        var latest = Assert.Single(store.GetSessionPage(null, null, "dummy", 0, 1));
+        Assert.Equal(1234.5, latest.CurrentPlayerDps);
+        Assert.Equal(2, latest.PlayerStats.Count);
+        Assert.Null(Assert.Single(store.GetSessionPage(null, null, "dummy", 1, 1)).CurrentPlayerDps);
     }
 
     private sealed class TestDbContextFactory(DbContextOptions<CombatHistoryDbContext> options)

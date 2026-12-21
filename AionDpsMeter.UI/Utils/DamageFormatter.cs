@@ -8,15 +8,17 @@ namespace AionDpsMeter.UI.Utils
         /// <summary>
         /// Compact abbreviation: 1.23B / 1.23M / 1.23K / raw.
         /// </summary>
-        public static string Format(long value)
+        public static string Format(long value) => Format(value, null);
+
+        public static string Format(long value, IFormatProvider? provider)
         {
             if (value >= 1_000_000_000)
-                return $"{value / 1_000_000_000.0:F2}B";
+                return string.Create(provider, $"{value / 1_000_000_000.0:F2}B");
             if (value >= 1_000_000)
-                return $"{value / 1_000_000.0:F2}M";
+                return string.Create(provider, $"{value / 1_000_000.0:F2}M");
             if (value >= 1_000)
-                return $"{value / 1_000.0:F2}K";
-            return value.ToString();
+                return string.Create(provider, $"{value / 1_000.0:F2}K");
+            return value.ToString(provider);
         }
 
         /// <summary>

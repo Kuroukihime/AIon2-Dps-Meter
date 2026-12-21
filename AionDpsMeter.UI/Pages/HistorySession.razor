@@ -1,0 +1,55 @@
+@using AionDpsMeter.UI.Utils
+@using System.Globalization
+
+<div class="overview">
+    <div class="heading">
+        <div>
+            <small>@(IsPreview ? "Preview · " : "")@(Entry.IsCompleted ? "Completed" : "Active") · @Entry.DateDisplay</small>
+            <h2 title="@Entry.TargetName">@Entry.TargetName</h2>
+        </div>
+        <button disabled="@(players.Count == 0)" @onclick="Copy">@copyLabel</button>
+    </div>
+    <div class="metrics">
+        <div>Your DPS<b title="@(Entry.Session.CurrentPlayerDps == null ? "Current player not recorded" : null)">@Entry.PersonalDps</b></div>
+        <div>Party damage<b>@Entry.TotalDamageDisplay</b></div>
+        <div>Duration<b>@Entry.Duration</b></div>
+        <div>Players<b>@players.Count</b></div>
+    </div>
+    <div class="line labels"><span>Player</span><span>Damage</span><span>DPS</span><span>Share</span></div>
+    <div class="players" @onmouseleave="() => hovered = null">
+        @foreach (var player in players)
+        {
+            <button class="line player @(player.IsUser ? "self" : "")" @key="player.PlayerId"
+                    @onmouseenter="() => hovered = player" @onfocus="() => hovered = player" @onblur="() => hovered = null"
+                    @onclick="() => OpenPlayer(player)">
+                <span class="meter" style="width:@(Math.Clamp(player.DamagePercentage, 0, 100).ToString(CultureInfo.InvariantCulture))%"></span>
+                <span class="identity">
+                    <i style="background-image:url('/images/classes/@(player.ClassId).png')"></i>
+                    <span><strong>@Name(player)</strong>
+                        <small>@player.ClassName @(player.CombatPower > 0 ? $"· {DamageFormatter.Format(player.CombatPower)} CP" : "")
+                            @(settings.ShowPlayerDeaths && player.PlayerDeaths > 0 ? $"💀 {player.PlayerDeaths}" : "")</small>
+                    </span>
+                </span>
+                <span>@DamageFormatter.FormatFull(player.TotalDamage)</span>
+                <b>@DamageFormatter.Format(player.DamagePerSecond)</b>
+                <span>@DamageFormatter.FormatRate(player.DamagePercentage)</span>
+            </button>
+        }
+        @if (players.Count == 0) { <p>No player data recorded.</p> }
+    </div>
+    @if (Focused is { } p)
+    {
+        <div class="detail">
+            <strong>@Name(p) · @p.HitCount hits · @DamageFormatter.FormatDuration(p.CombatDuration)</strong>
+            <div class="rates">
+                <span>Crit <b>@DamageFormatter.FormatRate(p.CriticalRate)</b></span>
+                <span>Back <b>@DamageFormatter.FormatRate(p.BackAttackRate)</b></span>
+                <span>Front <b>@DamageFormatter.FormatRate(p.FrontAttackRate)</b></span>
+                <span>Double <b>@DamageFormatter.FormatRate(p.DoubleDamageRate)</b></span>
+                <span>Perfect <b>@DamageFormatter.FormatRate(p.PerfectRate)</b></span>
+                <span>Parry <b>@DamageFormatter.FormatRate(p.ParryRate)</b></span>
+            </div>
+        </div>
+    }
+    <small role="status">@(message ?? (IsPreview ? "Click a session to keep it open in a tab." : "Hover for hit rates. Click a player for skills, buffs and combat logs."))</small>
+</div>

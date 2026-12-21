@@ -1,0 +1,77 @@
+@using AionDpsMeter.Core.Windowing
+
+<div class="history">
+    <header @onmousedown="e => { if (e.Button == 0) windows.Drag(WindowKey.History); }">
+        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v6l4 2"/>
+        </svg>
+        <h1>Combat history</h1>
+        <button @onmousedown:stopPropagation @onclick="() => Load(page)">Refresh</button>
+        <button class="close" aria-label="Close history" @onmousedown:stopPropagation @onclick="CloseHistory">×</button>
+    </header>
+    <div class="filters">
+        <input type="search" placeholder="Search bosses…" aria-label="Boss name" @bind="search" @bind:event="oninput" @bind:after="() => Load(1, true)" />
+        @foreach (var days in new[] { 1, 7, 0 })
+        {
+            <button class="@(to == null && from == (days == 0 ? (DateTime?)null : DateTime.Today.AddDays(1-days)) ? "active" : "")"
+                    @onclick="() => Range(days)">@(days == 0 ? "All time" : days == 1 ? "Today" : "7 days")</button>
+        }
+        <label>From <input type="date" @bind="from" @bind:after="() => Load(1)" /></label>
+        <label>To <input type="date" @bind="to" @bind:after="() => Load(1)" /></label>
+        <button @onclick="Reset">Reset</button>
+    </div>
+    <main>
+        <aside>
+            <div class="labels"><span>@(loading ? "Loading…" : $"{total:N0} sessions")</span><span>Your DPS</span></div>
+            <div class="results" @key="(page, search, from, to)" @onmouseleave="() => preview = null">
+                @if (error != null || (!loading && rows.Count == 0))
+                {
+                    <p>@(error ?? "No sessions found. Try a wider date range or reset the filters.")</p>
+                }
+                else
+                {
+                    @foreach (var row in rows)
+                    {
+                        <button @key="row.SessionId" class="result @(row.SessionId == selected ? "active" : "")"
+                                @onmouseenter="() => preview = row" @onfocus="() => preview = row" @onblur="() => preview = null"
+                                @onclick="() => Open(row)">
+                            <strong title="@row.TargetName">@(row.IsCompleted ? "" : "● ")@row.TargetName</strong>
+                            <b title="@(row.Session.CurrentPlayerDps == null ? "Current player not recorded" : "Your DPS")">@row.PersonalDps</b>
+                            <small>@row.DateDisplay</small><small>@row.Duration</small>
+                        </button>
+                    }
+                }
+            </div>
+            <footer>
+                <button disabled="@(loading || page <= 1)" @onclick="() => Load(page - 1)">Previous</button>
+                <span>@(page) / @Pages</span>
+                <button disabled="@(loading || page >= Pages)" @onclick="() => Load(page + 1)">Next</button>
+            </footer>
+        </aside>
+        <section>
+            @if (tabs.Count > 0)
+            {
+                <nav aria-label="Open sessions">
+                    @foreach (var tab in tabs)
+                    {
+                        <div @key="tab.SessionId" class="tab @(selected == tab.SessionId ? "active" : "")">
+                            <button title="@tab.TargetName · @tab.DateDisplay" @onclick="() => Open(tab)">
+                                <strong>@tab.TargetName</strong><small>@tab.Session.SessionEnd.ToString("dd MMM HH:mm:ss")</small>
+                            </button>
+                            <button class="close" aria-label="Close @tab.TargetName" @onclick="() => CloseTab(tab)">×</button>
+                        </div>
+                    }
+                </nav>
+            }
+            @if (Overview is { } entry)
+            {
+                <HistorySession @key="(entry.SessionId, selected == entry.SessionId)" Entry="entry" IsPreview="@(selected != entry.SessionId)"
+                                ShowDetails="window => ShowDetails(entry, window)" />
+            }
+            else
+            {
+                <p>@(loading ? "Loading history…" : "Select a session to see the party breakdown.")</p>
+            }
+        </section>
+    </main>
+</div>

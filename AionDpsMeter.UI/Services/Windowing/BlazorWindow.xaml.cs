@@ -20,7 +20,7 @@ namespace AionDpsMeter.UI.Services.Windowing
     ///   };
     ///   windowManager.Open(WindowKey.Settings, win, isSingleton: true, owner: this);
     ///
-    /// Non-Blazor windows (History, PlayerDetails, StatEfficiencyCalculator,
+    /// Non-Blazor windows (PlayerDetails, StatEfficiencyCalculator,
     /// WhatsNew) don't use this at all — they stay their own hand-authored
     /// Window/XAML classes, built the same way you already build them.
     /// </summary>
@@ -29,7 +29,8 @@ namespace AionDpsMeter.UI.Services.Windowing
         /// <param name="services">Usually App.AppHost.Services.</param>
         /// <param name="componentType">The Razor page/component to render at #app (e.g. typeof(SettingsPage)).</param>
         /// <param name="hostPage">Override if a page needs a different host HTML file. Defaults to "wwwroot/index.html" (set in XAML).</param>
-        public BlazorWindow(IServiceProvider services, Type componentType, string? hostPage = null)
+        /// <param name="windowParameter">Optional component parameter receiving the host for activation and owned dialogs.</param>
+        public BlazorWindow(IServiceProvider services, Type componentType, string? hostPage = null, string? windowParameter = null)
         {
             InitializeComponent();
 
@@ -41,7 +42,8 @@ namespace AionDpsMeter.UI.Services.Windowing
             BlazorWebView.RootComponents.Add(new RootComponent
             {
                 Selector = "#app",
-                ComponentType = componentType
+                ComponentType = componentType,
+                Parameters = windowParameter is null ? null : new Dictionary<string, object?> { [windowParameter] = this }
             });
             BlazorWebView.Services = services;
 
