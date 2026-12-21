@@ -55,7 +55,6 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
 
             if ((idMask & 0x02) != 0) r.ReadU8();
             if ((idMask & 0x04) != 0) r.ReadU8();
-            if ((idMask & 0x08) != 0) r.ReadU8();
             if ((idMask & 0x08) != 0)
             {
                 r.ReadU8();
