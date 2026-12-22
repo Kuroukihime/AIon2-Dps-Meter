@@ -34,7 +34,7 @@ public partial class HistorySession(CombatSessionManager sessions, IAppSettingsS
     }
 
     private string Name(PlayerStats player) => settings.IsNicknameHidden
-        ? NicknameObfuscator.Mask(player.PlayerName) : player.PlayerName;
+        ? player.ClassName : player.PlayerName;
 
     private async Task Copy()
     {

@@ -26,7 +26,7 @@
                 <span class="identity">
                     <i style="background-image:url('/images/classes/@(player.ClassId).png')"></i>
                     <span><strong>@Name(player)</strong>
-                        <small>@player.ClassName @(player.CombatPower > 0 ? $"· {DamageFormatter.Format(player.CombatPower)} CP" : "")
+                        <small>@(settings.IsNicknameHidden ? "" : player.ClassName) @(player.CombatPower > 0 ? $"{(settings.IsNicknameHidden ? "" : "· ")}{DamageFormatter.Format(player.CombatPower)} CP" : "")
                             @(settings.ShowPlayerDeaths && player.PlayerDeaths > 0 ? $"💀 {player.PlayerDeaths}" : "")</small>
                     </span>
                 </span>
