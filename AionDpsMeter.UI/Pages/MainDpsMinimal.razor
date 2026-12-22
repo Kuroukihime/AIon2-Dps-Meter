@@ -1,8 +1,7 @@
-@using System.Globalization
 @if (ViewModel != null)
 {
 
-    <div class="dps-meter-dynamic">
+    <div class="dps-meter-dynamic" style="@ViewModel.OpacityStyle">
         <div class="header-module">
             <div class="header-top" @onmousedown="ViewModel.BeginDrag">
                 <div class="header-row header-row-top">
@@ -32,7 +31,7 @@
                 </div>
             </div>
             <div class="boss-hp-track">
-                <div class="boss-hp-fill" style="width:@($"{ViewModel.ClampPercent(ViewModel.ActiveTargetHpPercentage).ToString("0.##", CultureInfo.InvariantCulture)}%")"></div>
+                <div class="boss-hp-fill" style="@ViewModel.GetBarTransform(ViewModel.ActiveTargetHpPercentage)"></div>
             </div>
         </div>
 
@@ -49,7 +48,7 @@
         <div class="players-list">
             @foreach (var player in ViewModel.Players)
             {
-                <div class="player-module @ViewModel.GetIsUserClass(player)" @onclick="() => ViewModel.OpenPlayerDetails(player)">
+                <div @key="player.PlayerId" class="player-module @ViewModel.GetIsUserClass(player)" @onclick="() => ViewModel.OpenPlayerDetails(player)">
                     <div class="progress-bar @ViewModel.GetPlayerRowClass(player)" style="@ViewModel.GetPlayerProgressStyle(player)"></div>
                     <div class="player-data">
                         <div class="icon-wrap">

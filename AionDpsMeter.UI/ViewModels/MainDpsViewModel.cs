@@ -17,7 +17,8 @@ namespace AionDpsMeter.UI.ViewModels
         private readonly IWindowManagerService windowManager;
         private readonly WindowHelper windowHelper;
 
-        public readonly Dictionary<long, PlayerRenderState> PlayerStates = new();
+        private bool _dragging;
+        private int _pendingPing = -1;
 
         public List<PlayerRenderState> Players = new();
 
@@ -72,116 +73,83 @@ namespace AionDpsMeter.UI.ViewModels
             {
                 while (await _refreshTimer!.WaitForNextTickAsync(_cts.Token))
                 {
-                    UpdateData();
+                    if (!_dragging && UpdateData())
+                        await onStateChanged();
                 }
             }
             catch (OperationCanceledException) { }
         }
 
-        private void UpdateData()
+        public string OpacityStyle => FormattableString.Invariant($"opacity:{settingsService.WindowOpacity};");
+
+        private bool UpdateData()
         {
-            bool uiNeedsUpdate = false;
-
-            var newDuration = sessionManager.GetCombatDuration().ToString(@"mm\:ss");
-            if (CombatDuration != newDuration)
+            var ping = Interlocked.Exchange(ref _pendingPing, -1);
+            bool changed = ping >= 0 && PingDisplay != $"{ping} ms";
+            if (changed)
             {
-                CombatDuration = newDuration;
-                uiNeedsUpdate = true;
+                PingDisplay = $"{ping} ms";
+                (PingColor, PingLevel) = ping < 60 ? ("#4EC9B0", 3)
+                    : ping < 120 ? ("#DCDCAA", 2) : ("#F44747", 1);
             }
 
-            var targetInfo = sessionManager.GetActiveTargetInfo();
-            if (targetInfo is not null)
+            var duration = sessionManager.GetCombatDuration();
+            var time = duration.ToString(@"mm\:ss");
+            var target = sessionManager.GetActiveTargetInfo();
+            var hp = target is { HpTotal: > 0 } ? (double)target.HpCurrent / target.HpTotal * 100 : 0;
+            var hpText = target is { HpTotal: > 0 }
+                ? $"{DamageFormatter.Format(target.HpCurrent)} / {DamageFormatter.Format(target.HpTotal)}"
+                : string.Empty;
+            var name = target?.Name ?? string.Empty;
+            changed |= CombatDuration != time || HasActiveTarget != (target != null) ||
+                ActiveTargetName != name || ActiveTargetHpPercentage != hp || ActiveTargetHpDisplay != hpText;
+            CombatDuration = time;
+            HasActiveTarget = target != null;
+            ActiveTargetName = name;
+            ActiveTargetHpPercentage = hp;
+            ActiveTargetHpDisplay = hpText;
+
+            // GetPlayerStats already returns rows in descending damage order.
+            var stats = sessionManager.PlayerStats;
+            var partyDps = duration.TotalSeconds > 0 ? stats.Sum(s => s.TotalDamage) / duration.TotalSeconds : 0;
+            var raid = $"{DamageFormatter.Format(partyDps)}/s";
+            changed |= TotalRaidDamageFormatted != raid;
+            TotalRaidDamageFormatted = raid;
+
+            var hideNames = settingsService.IsNicknameHidden;
+            var showDeaths = settingsService.ShowPlayerDeaths;
+            var relative = settingsService.RelativeProgressBar;
+            var rows = new List<PlayerRenderState>(stats.Count);
+            long topDamage = 0;
+            foreach (var stat in stats)
             {
-                HasActiveTarget = true;
-                ActiveTargetName = targetInfo.Name;
-                ActiveTargetHpPercentage = targetInfo.HpTotal > 0 ? (double)targetInfo.HpCurrent / targetInfo.HpTotal * 100 : 0;
-                ActiveTargetHpDisplay = targetInfo.HpTotal > 0 ? $"{DamageFormatter.Format(targetInfo.HpCurrent)} / {DamageFormatter.Format(targetInfo.HpTotal)}" : string.Empty;
-                uiNeedsUpdate = true;
-            }
-            else if (HasActiveTarget)
-            {
-                HasActiveTarget = false;
-                uiNeedsUpdate = true;
-            }
-
-            TotalRaidDamageFormatted = $"{DamageFormatter.Format(sessionManager.GetPartyDps())}/s";
-
-            var currentStats = sessionManager.PlayerStats
-                .Where(r => r.IsIdentified || r.DamagePercentage > 1)
-                .ToList();
-
-            long topDamage = currentStats.Count > 0 ? currentStats.Max(x => x.TotalDamage) : 0;
-            var currentIds = new HashSet<long>();
-
-            bool isNicknameHidden = settingsService.IsNicknameHidden;
-            bool showPlayerDeaths = settingsService.ShowPlayerDeaths;
-            bool useRelativeBar = settingsService.RelativeProgressBar;
-
-            foreach (var stat in currentStats)
-            {
-                currentIds.Add(stat.PlayerId);
-
-                if (!PlayerStates.TryGetValue(stat.PlayerId, out var player))
+                if (!stat.IsIdentified && stat.DamagePercentage <= 1) continue;
+                if (rows.Count == 0) topDamage = stat.TotalDamage;
+                rows.Add(new PlayerRenderState
                 {
-                    player = new PlayerRenderState { PlayerId = stat.PlayerId };
-                    PlayerStates[stat.PlayerId] = player;
-                }
-
-                player.IsUser = stat.IsUser;
-                player.ClassId = stat.ClassId.ToString();
-                player.TotalDamage = stat.TotalDamage;
-                player.TotalDamageFormatted = DamageFormatter.Format(stat.TotalDamage);
-                player.DpsFormatted = DamageFormatter.Format(stat.DamagePerSecond);
-                player.DamagePercentage = stat.DamagePercentage;
-                player.CombatPower = DamageFormatter.Format(stat.CombatPower);
-                player.IconUrl = ResolveClassIconUrl(stat.ClassId);
-                player.ClassName = stat.ClassName;
-                player.ServerName = stat.ServerName;
-                player.ClassIcon = stat.ClassIcon;
-                player.CriticalRate = stat.CriticalRate;
-
-                string rawName = stat.PlayerName;
-
-                player.PlayerNameDisplay = isNicknameHidden
-                    ? NicknameObfuscator.Mask(rawName)
-                    : rawName;
-
-                player.DeathsDisplay = (showPlayerDeaths && stat.PlayerDeaths > 0)
-                    ? $"💀 {stat.PlayerDeaths}"
-                    : string.Empty;
-
-                double targetAbs = stat.DamagePercentage;
-                double diffAbs = targetAbs - player.VisualAbsolutePercentage;
-                if (Math.Abs(diffAbs) < 0.05) player.VisualAbsolutePercentage = targetAbs;
-                else player.VisualAbsolutePercentage += diffAbs * 0.25;
-
-                double targetRel = topDamage > 0 ? ((double)stat.TotalDamage / topDamage) * 100.0 : 0;
-                double diffRel = targetRel - player.VisualRelativePercentage;
-                if (Math.Abs(diffRel) < 0.05) player.VisualRelativePercentage = targetRel;
-                else player.VisualRelativePercentage += diffRel * 0.25;
-
-                player.EffectivePercentage = useRelativeBar
-                    ? player.VisualRelativePercentage
-                    : player.VisualAbsolutePercentage;
-
-                uiNeedsUpdate = true;
+                    PlayerId = stat.PlayerId,
+                    IsUser = stat.IsUser,
+                    ClassId = stat.ClassId.ToString(),
+                    TotalDamage = stat.TotalDamage,
+                    TotalDamageFormatted = DamageFormatter.Format(stat.TotalDamage),
+                    DpsFormatted = DamageFormatter.Format(stat.DamagePerSecond),
+                    DamagePercentage = stat.DamagePercentage,
+                    CombatPower = DamageFormatter.Format(stat.CombatPower),
+                    IconUrl = ResolveClassIconUrl(stat.ClassId),
+                    ClassName = stat.ClassName,
+                    ServerName = stat.ServerName,
+                    ClassIcon = stat.ClassIcon,
+                    CriticalRate = stat.CriticalRate,
+                    PlayerNameDisplay = hideNames ? NicknameObfuscator.Mask(stat.PlayerName) : stat.PlayerName,
+                    DeathsDisplay = showDeaths && stat.PlayerDeaths > 0 ? $"💀 {stat.PlayerDeaths}" : string.Empty,
+                    EffectivePercentage = relative && topDamage > 0
+                        ? 100.0 * stat.TotalDamage / topDamage : stat.DamagePercentage
+                });
             }
 
-            var keysToRemove = PlayerStates.Keys.Where(k => !currentIds.Contains(k)).ToList();
-            foreach (var key in keysToRemove)
-            {
-                PlayerStates.Remove(key);
-                uiNeedsUpdate = true;
-            }
-
-            if (uiNeedsUpdate)
-            {
-                Players = PlayerStates.Values
-                    .OrderByDescending(p => p.TotalDamage)
-                    .ToList();
-
-                onStateChanged.Invoke();
-            }
+            if (Players.SequenceEqual(rows)) return changed;
+            Players = rows;
+            return true;
         }
 
         private async Task CheckForUpdatesAsync()
@@ -195,14 +163,8 @@ namespace AionDpsMeter.UI.ViewModels
             }
         }
 
-        private void OnPingUpdated(object? sender, int pingMs)
-        {
-            PingDisplay = $"{pingMs} ms";
-            if (pingMs < 60) { PingColor = "#4EC9B0"; PingLevel = 3; }
-            else if (pingMs < 100) { PingColor = "#DCDCAA"; PingLevel = 2; }
-            else if (pingMs < 200) { PingColor = "#CE9178"; PingLevel = 1; }
-            else { PingColor = "#F44747"; PingLevel = 1; }
-        }
+        private void OnPingUpdated(object? sender, int pingMs) =>
+            Interlocked.Exchange(ref _pendingPing, pingMs);
 
         private void OnSettingsChanged(object? sender, EventArgs e)
         {
@@ -251,17 +213,11 @@ namespace AionDpsMeter.UI.ViewModels
             return string.Empty;
         }
 
-        public string GetPlayerProgressStyle(PlayerRenderState player)
-        {
-            var width = ClampPercent(player.EffectivePercentage)
-                .ToString("0.##", System.Globalization.CultureInfo.InvariantCulture);
+        public string GetBarTransform(double percentage) =>
+            FormattableString.Invariant($"transform:scaleX({ClampPercent(percentage) / 100:0.####});");
 
-            var customStyle = GetCurrentPlayerBarStyle(player);
-            if (string.IsNullOrEmpty(customStyle))
-                return $"width:{width}%;";
-
-            return $"{customStyle}width:{width}%;";
-        }
+        public string GetPlayerProgressStyle(PlayerRenderState player) =>
+            GetCurrentPlayerBarStyle(player) + GetBarTransform(player.EffectivePercentage);
 
         private string GetCurrentPlayerBarStyle(PlayerRenderState player)
         {
@@ -296,7 +252,14 @@ namespace AionDpsMeter.UI.ViewModels
             ? $"zoom:{RowScale.ToString(System.Globalization.CultureInfo.InvariantCulture)};"
             : string.Empty;
 
-        public void BeginDrag(MouseEventArgs _) => windowManager.Drag(WindowKey.Main);
+        public void BeginDrag(MouseEventArgs args)
+        {
+            if (args.Button != 0 || _dragging) return;
+            // WPF DragMove runs a nested message loop until the mouse is released.
+            _dragging = true;
+            try { windowManager.Drag(WindowKey.Main); }
+            finally { _dragging = false; }
+        }
 
         public void OpenHistory() => windowHelper.OpenHistory();
         public void OpenStatEffCalc() => windowHelper.OpenStatEff();
