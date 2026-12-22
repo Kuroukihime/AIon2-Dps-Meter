@@ -82,6 +82,14 @@ public sealed class DamagePacketProcessorParseTests
         }
     }
 
+    [Fact]
+    public void Parse_PreservesSkillActionUid()
+    {
+        var packet = Convert.FromHexString("200438F0540400F179E63B0501B4020B0C0B6601000000DF6EFC1A0100");
+        var parsed = ParseMethod.Invoke(CreateProcessor(), [packet]);
+        Assert.Equal((byte)0xB4, Assert.IsType<DamagePacketData>(GetData(parsed!)).SkillActionUid);
+    }
+
     private static DamagePacketProcessor CreateProcessor()
     {
         var entityTracker = new EntityTracker();
