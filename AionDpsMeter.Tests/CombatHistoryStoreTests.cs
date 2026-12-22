@@ -125,7 +125,7 @@ public sealed class CombatHistoryStoreTests
         var live = snapshot.SkillStatsByPlayer[42];
         var attack = Assert.Single(live, s => s.SkillId == 1);
         Assert.Equal(expected, attack.CastTimes);
-        Assert.Equal(0.45d, attack.AverageCastIntervalMilliSeconds);
+        Assert.Equal(450, attack.AverageCastIntervalMilliSeconds);
         Assert.Equal("450 ms", new SkillStatsViewModel(attack).AverageCastIntervalFormatted);
         var single = Assert.Single(live, s => s.SkillId == 2);
         Assert.Equal(1, single.CastCount);
