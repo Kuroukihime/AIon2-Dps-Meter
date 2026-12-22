@@ -64,7 +64,7 @@ namespace AionDpsMeter.UI.ViewModels
 
             _ = CheckForUpdatesAsync();
 
-            _refreshTimer = new PeriodicTimer(TimeSpan.FromMilliseconds(33));
+            _refreshTimer = new PeriodicTimer(UiRefresh.Interval);
             _ = UpdateLoopAsync();
         }
         private async Task UpdateLoopAsync()

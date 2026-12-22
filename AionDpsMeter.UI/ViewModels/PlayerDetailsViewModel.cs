@@ -219,7 +219,7 @@ namespace AionDpsMeter.UI.ViewModels
 
             if (!isSnapshot)
             {
-                _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(66) };
+                _updateTimer = new DispatcherTimer { Interval = UiRefresh.Interval };
                 _updateTimer.Tick += OnUpdateTimerTick;
                 _updateTimer.Start();
                 RefreshData();

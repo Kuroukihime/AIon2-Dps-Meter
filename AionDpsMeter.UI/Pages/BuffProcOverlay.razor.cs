@@ -94,7 +94,7 @@ namespace AionDpsMeter.UI.Pages
 
         private async Task RunRefreshTimerAsync(CancellationToken cancellationToken)
         {
-            using var timer = new PeriodicTimer(TimeSpan.FromMilliseconds(50));
+            using var timer = new PeriodicTimer(UiRefresh.Interval);
 
             try
             {
