@@ -18,7 +18,7 @@
     border-radius: 12px;
     overflow: hidden;
     user-select: none;
-    font: 13px "Segoe UI", sans-serif;
+    font: 13px 'JetBrains Mono', Consolas, monospace;
     font-variant-numeric: tabular-nums;
 }
 .history ::deep * {
@@ -58,7 +58,7 @@ button.close { background: transparent; border: 0; font-size: 20px; padding: 3px
 button.close:hover { background: #823842; }
 .filters { padding: 12px 16px; flex-wrap: wrap; }
 input[type=search] { flex: 1; min-width: 150px; background: var(--bg); }
-input[type=date] { width: 130px; margin-left: 4px; color: white; }
+input[type=date] { width: 145px; margin-left: 4px; color: white; }
 label { color: var(--muted); margin-left: 6px; }
 main { display: grid; flex: 1; min-height: 0; grid-template-columns: minmax(280px, 32%) minmax(490px, 1fr); overflow: auto; }
 aside, section { display: flex; flex-direction: column; min-height: 0; min-width: 0; }

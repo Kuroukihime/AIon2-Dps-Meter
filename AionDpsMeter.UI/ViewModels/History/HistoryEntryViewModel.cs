@@ -12,5 +12,8 @@ public sealed class HistoryEntryViewModel(HistorySessionListItem session)
     public string Duration => DamageFormatter.FormatDuration(session.Duration);
     public bool IsCompleted => session.State == SessionState.Completed;
     public string TotalDamageDisplay => DamageFormatter.Format(session.TotalDamage);
+    public string PartyDps => session.Duration > TimeSpan.Zero
+        ? DamageFormatter.Format(session.TotalDamage / session.Duration.TotalSeconds)
+        : "—";
     public string PersonalDps => session.CurrentPlayerDps is double dps ? DamageFormatter.Format(dps) : "—";
 }

@@ -10,7 +10,7 @@
         <button disabled="@(players.Count == 0)" @onclick="Copy">@copyLabel</button>
     </div>
     <div class="metrics">
-        <div>Your DPS<b title="@(Entry.Session.CurrentPlayerDps == null ? "Current player not recorded" : null)">@Entry.PersonalDps</b></div>
+        <div>Party DPS<b>@Entry.PartyDps</b></div>
         <div>Party damage<b>@Entry.TotalDamageDisplay</b></div>
         <div>Duration<b>@Entry.Duration</b></div>
         <div>Players<b>@players.Count</b></div>

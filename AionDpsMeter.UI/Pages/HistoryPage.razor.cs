@@ -24,12 +24,14 @@ public partial class HistoryPage(CombatSessionManager sessions, IWindowManagerSe
     private int page = 1, total, request;
     private int Pages => Math.Max(1, (total + PageSize - 1) / PageSize);
     private bool loading;
+    private bool resetOnOpen;
     private string? error;
 
     private void CloseHistory()
     {
         // As in Settings, keep the singleton alive while Blazor finishes the click callback.
         windows.Hide(WindowKey.History);
+        resetOnOpen = true;
         CloseDetails();
         request++;
         tabs.Clear();
@@ -47,12 +49,19 @@ public partial class HistoryPage(CombatSessionManager sessions, IWindowManagerSe
     protected override Task OnInitializedAsync()
     {
         Host.Activated += Activated;
-        return Load(1);
+        return Reset();
     }
 
     private void Activated(object? sender, EventArgs e) => _ = InvokeAsync(async () =>
     {
-        await Load(page);
+        // Resolve Today on reopen, even if the hidden window crossed midnight.
+        if (resetOnOpen)
+        {
+            resetOnOpen = false;
+            await Reset();
+        }
+        else
+            await Load(page);
         StateHasChanged();
     });
 
@@ -72,7 +81,7 @@ public partial class HistoryPage(CombatSessionManager sessions, IWindowManagerSe
     private Task Reset()
     {
         search = "";
-        return Range(0);
+        return Range(1);
     }
 
     private async Task Load(int number, bool debounce = false)
