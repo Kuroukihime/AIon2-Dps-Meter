@@ -5,6 +5,7 @@
         public int TargetId { get; init; }
         public int ActorId { get; init; }
         public int SkillCode { get; init; }
+        public byte SkillActionUid { get; init; }
         public int DamageType { get; init; }
         public long Damage { get; init; }
         public bool IsCritical { get; init; }

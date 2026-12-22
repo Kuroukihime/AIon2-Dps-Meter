@@ -7,6 +7,8 @@
         public Player? SourceSummon { get; set; }
         public Mob TargetEntity { get; init; } = null!;
         public Skill Skill { get; init; } = null!;
+        // Zero is a valid UID. Older logs and DoT packets have no UID.
+        public byte? SkillActionUid { get; init; }
         public CharacterClass CharacterClass { get; init; } = null!;
         public long Damage { get; set; }
         public bool IsCritical { get; init; }

@@ -128,6 +128,12 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
             var buffEventsByPlayer = DeserializeOrDefault<Dictionary<long, IReadOnlyList<BuffEvent>>>(entity.BuffEventsByPlayerJson)
                 ?? new Dictionary<long, IReadOnlyList<BuffEvent>>();
 
+            foreach (var (playerId, skills) in skillStats)
+            {
+                var hits = hitsByPlayer.GetValueOrDefault(playerId) ?? [];
+                DamageStatisticsCalculator.PopulateCastTimes(skills, hits.Reverse());
+            }
+
             return new HistorySessionSnapshot
             {
                 SessionId = entity.SessionId,

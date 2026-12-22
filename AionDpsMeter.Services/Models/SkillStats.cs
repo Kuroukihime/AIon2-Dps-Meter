@@ -7,6 +7,14 @@
         public string? SkillIcon { get; init; }
         public bool[] SpecializationFlags { get; set; } = [];
         public long TotalDamage { get; set; }
+        // Older history snapshots have no cast timestamps.
+        public DateTime[] CastTimes { get; set; } = [];
+        [System.Text.Json.Serialization.JsonIgnore]
+        public int CastCount => CastTimes.Length;
+        [System.Text.Json.Serialization.JsonIgnore]
+        public double? AverageCastIntervalMilliSeconds => CastCount < 2 ? null
+            : (CastTimes.Max() - CastTimes.Min()).TotalMilliseconds / (CastCount - 1);
+
         public int HitCount { get; set; }
         public int CriticalHits { get; set; }
         public int BackAttacks { get; set; }
@@ -54,6 +62,7 @@
                 SkillIcon = SkillIcon,
                 SpecializationFlags = (bool[])SpecializationFlags.Clone(),
                 TotalDamage = TotalDamage,
+                CastTimes = [.. CastTimes],
                 HitCount = HitCount,
                 CriticalHits = CriticalHits,
                 BackAttacks = BackAttacks,
