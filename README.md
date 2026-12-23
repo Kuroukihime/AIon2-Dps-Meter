@@ -33,8 +33,7 @@ A lightweight, **network-based** DPS meter and Stat Efficiency Calculator for **
 <td width="50%"><img src="ReadmeAssets/CombatLog.png?v=2" alt="Combat Log"/></td>
 </tr>
 <tr>
-<td width="50%"><img src="ReadmeAssets/CombatHistory.png?v=2" alt="Combat History"/></td>
-<td width="50%"><img src="ReadmeAssets/HistoryDetails.png?v=2" alt="History Details"/></td>
+<td width="50%"><img src="ReadmeAssets/CombatHistory2.png" alt="Combat History"/></td>
 </tr>
 </table>
 
