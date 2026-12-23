@@ -16,7 +16,7 @@ namespace AionDpsMeter.UI.Utils
                 .Take(MaxPlayers)
                 .Select(player =>
                 {
-                    return $"{player.PlayerName} : {DamageFormatter.Format(player.DamagePerSecond)} DPS ({DamageFormatter.Format(player.TotalDamage)} dmg)";
+                    return $"{player.PlayerName} : {DamageFormatter.Format((long)player.DamagePerSecond, CultureInfo.InvariantCulture)} DPS ({DamageFormatter.Format(player.TotalDamage, CultureInfo.InvariantCulture)} dmg)";
                 }));
         }
     }

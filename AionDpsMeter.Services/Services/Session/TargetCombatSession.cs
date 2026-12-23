@@ -204,6 +204,7 @@ namespace AionDpsMeter.Services.Services.Session
                     SourceSummon   = hit.SourceEntity,
                     TargetEntity   = hit.TargetEntity,
                     Skill          = hit.Skill,
+                    SkillActionUid = hit.SkillActionUid,
                     CharacterClass = hit.CharacterClass,
                     Damage         = hit.Damage,
                     IsCritical     = hit.IsCritical,

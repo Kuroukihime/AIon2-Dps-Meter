@@ -100,9 +100,37 @@ namespace AionDpsMeter.Services.Services.Session
                 MergeAllSummonGroups(allSummonSkillStats, session.TotalDamage, duration, skillMap);
             }
 
+            PopulateCastTimes(skillMap.Values, hits);
+
             return skillMap.Values
                 .OrderByDescending(s => s.TotalDamage)
                 .ToList();
+        }
+
+        internal static void PopulateCastTimes(IEnumerable<SkillStats> skills, IEnumerable<PlayerDamage> hits)
+        {
+            var casts = hits.Where(h => !h.IsDot && h.Skill is not null)
+                .GroupBy(h => (long)h.Skill.Id)
+                .Where(g => g.All(h => h.SkillActionUid.HasValue))
+                .ToDictionary(g => g.Key, g => GetCastStarts(g.OrderBy(h => h.DateTime)).ToArray());
+
+            foreach (var skill in skills)
+            {
+                skill.CastTimes = casts.GetValueOrDefault(skill.SkillId) ?? [];
+                foreach (var child in skill.SummonChildren)
+                    child.CastTimes = casts.GetValueOrDefault(child.SkillId) ?? [];
+            }
+        }
+
+        private static IEnumerable<DateTime> GetCastStarts(IEnumerable<PlayerDamage> skillHits)
+        {
+            byte? previousUid = null;
+            foreach (var hit in skillHits)
+            {
+                if (hit.SkillActionUid != previousUid)
+                    yield return hit.DateTime;
+                previousUid = hit.SkillActionUid;
+            }
         }
 
         private static void MergeAllSummonGroups(

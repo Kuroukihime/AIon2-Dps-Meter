@@ -46,7 +46,7 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
                 SessionEnd = snapshot.SessionEnd,
                 State = snapshot.State,
                 TotalDamage = snapshot.PlayerStats.Sum(p => p.TotalDamage),
-                PlayerCount = snapshot.PlayerStats.Count(p => p.IsIdentified || p.DamagePercentage > 1),
+                PlayerCount = snapshot.PlayerStats.Count(p => p.IsUser || p.IsIdentified || p.DamagePercentage > 1),
                 PlayerStatsJson = SerializeToJson(snapshot.PlayerStats),
                 SkillStatsByPlayerJson = SerializeToJson(snapshot.SkillStatsByPlayer),
                 BuffStatsByPlayerJson = SerializeToJson(snapshot.BuffStatsByPlayer),
@@ -67,9 +67,12 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
         {
             using var db = _dbContextFactory.CreateDbContext();
 
-            return db.Sessions
-                .AsNoTracking()
-                .OrderByDescending(x => x.SessionEnd)
+            return ReadSummaries(db.Sessions.AsNoTracking().OrderByDescending(x => x.SessionEnd));
+        }
+
+        private static IReadOnlyList<HistorySessionListItem> ReadSummaries(IQueryable<CombatSessionEntity> query)
+        {
+            return query
                 .Select(x => new HistorySessionListItem
                 {
                     SessionId = x.SessionId,
@@ -81,6 +84,7 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
                     State = x.State,
                     TotalDamage = x.TotalDamage,
                     PlayerCount = x.PlayerCount,
+                    PlayerStats = DeserializeOrDefault<List<PlayerStats>>(x.PlayerStatsJson) ?? new List<PlayerStats>(),
                 })
                 .ToList();
         }
@@ -101,23 +105,10 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
         {
             using var db = _dbContextFactory.CreateDbContext();
 
-            return BuildFilteredQuery(db, dateFrom, dateTo, bossNameContains, excludeSessionIds)
+            return ReadSummaries(BuildFilteredQuery(db, dateFrom, dateTo, bossNameContains, excludeSessionIds)
                 .OrderByDescending(x => x.SessionEnd)
                 .Skip(Math.Max(0, skip))
-                .Take(Math.Max(0, take))
-                .Select(x => new HistorySessionListItem
-                {
-                    SessionId = x.SessionId,
-                    TargetId = x.TargetId,
-                    TargetName = x.TargetName,
-                    TargetHpTotal = x.TargetHpTotal,
-                    SessionStart = x.SessionStart,
-                    SessionEnd = x.SessionEnd,
-                    State = x.State,
-                    TotalDamage = x.TotalDamage,
-                    PlayerCount = x.PlayerCount,
-                })
-                .ToList();
+                .Take(Math.Max(0, take)));
         }
 
         public HistorySessionSnapshot? GetSession(Guid sessionId)
@@ -136,6 +127,12 @@ namespace AionDpsMeter.Services.Services.Session.Persistence
                 ?? new Dictionary<long, IReadOnlyList<PlayerDamage>>();
             var buffEventsByPlayer = DeserializeOrDefault<Dictionary<long, IReadOnlyList<BuffEvent>>>(entity.BuffEventsByPlayerJson)
                 ?? new Dictionary<long, IReadOnlyList<BuffEvent>>();
+
+            foreach (var (playerId, skills) in skillStats)
+            {
+                var hits = hitsByPlayer.GetValueOrDefault(playerId) ?? [];
+                DamageStatisticsCalculator.PopulateCastTimes(skills, hits.Reverse());
+            }
 
             return new HistorySessionSnapshot
             {

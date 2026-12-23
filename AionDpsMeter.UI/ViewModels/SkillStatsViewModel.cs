@@ -26,6 +26,10 @@ namespace AionDpsMeter.UI.ViewModels
             _isExpanded = false;
         }
 
+        public string CastCountFormatted => _stats.CastCount > 0 ? _stats.CastCount.ToString() : "\u2014";
+        public string AverageCastIntervalFormatted => _stats.AverageCastIntervalMilliSeconds is double milliSeconds
+            ? $"{milliSeconds:F0} ms" : "\u2014";
+
         public long     SkillId            => _stats.SkillId;
         public string   SkillName          => (_stats.IsDot ? "[DOT] " : "")+ _stats.SkillName;
         public string?  SkillIcon          => _stats.SkillIcon;
@@ -95,6 +99,7 @@ namespace AionDpsMeter.UI.ViewModels
         public void Update(AionDpsMeter.Services.Models.SkillStats stats)
         {
             _stats.TotalDamage        = stats.TotalDamage;
+            _stats.CastTimes          = stats.CastTimes;
             _stats.HitCount           = stats.HitCount;
             _stats.CriticalHits       = stats.CriticalHits;
             _stats.BackAttacks        = stats.BackAttacks;
@@ -128,6 +133,8 @@ namespace AionDpsMeter.UI.ViewModels
             OnPropertyChanged(nameof(DamagePercentageFormatted));
             OnPropertyChanged(nameof(DamagePerSecond));
             OnPropertyChanged(nameof(DpsFormatted));
+            OnPropertyChanged(nameof(CastCountFormatted));
+            OnPropertyChanged(nameof(AverageCastIntervalFormatted));
             OnPropertyChanged(nameof(HitCount));
             OnPropertyChanged(nameof(HitCountFormatted));
             OnPropertyChanged(nameof(CriticalHits));

@@ -111,17 +111,7 @@ namespace AionDpsMeter.UI.ViewModels
         partial void OnFilterPerfectHitsChanged(bool value) => ApplyCombatLogFilters();
         partial void OnFilterDoubleDamageHitsChanged(bool value) => ApplyCombatLogFilters();
 
-        /// <summary>Nickname formatted as <c>Name[Server]</c> when server is known, otherwise just <c>Name</c>.</summary>
-        public string PlayerNameWithServer
-        {
-            get
-            {
-                string name = _settingsService.IsNicknameHidden
-                    ? NicknameObfuscator.Mask(_playerNameDisplay)
-                    : _playerNameDisplay;
-                return name;
-            }
-        }
+        public string PlayerNameWithServer => _settingsService.IsNicknameHidden ? ClassNameDisplay : PlayerNameDisplay;
 
         public bool HasPlayerIcon => !string.IsNullOrEmpty(_playerIcon);
         public bool HasClassIcon  => !string.IsNullOrEmpty(_classIcon);

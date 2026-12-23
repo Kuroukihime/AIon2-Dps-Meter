@@ -71,6 +71,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                 SourceEntity = entityTracker.GetOrCreateSessionPlayer(data.ActorId, characterClass!),
                 TargetEntity = entityTracker.GetOrCreateTargetEntity(data.TargetId),
                 Skill = gameData.GetSkillOrDefault(data.SkillCode),
+                SkillActionUid = data.SkillActionUid,
                 CharacterClass = characterClass!,
                 Damage = data.Damage,
                 IsCritical = data.IsCritical,
@@ -99,7 +100,13 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             if (actorId == targetId) return Fail(PacketProcessResult.ACTORID_EQUALS_TARGETID);
             var skillCode = reader.ReadU32();
             if (!DataValidationHelper.IsReasonableSkillCode((int)skillCode)) return Fail(PacketProcessResult.SKILLCODE_ERROR);
-            reader.ReadU8(); // SkillActionUid
+
+            if (gameData.GetSkillOrDefault((int)skillCode).Name.Contains("Gore"))
+            {
+                Console.WriteLine();
+            }
+
+            var skillActionUid = reader.ReadU8();
             if ((mask & 0x01) != 0)
             {
                 reader.ReadU32();
@@ -129,6 +136,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                 TargetId = (int)targetId,
                 ActorId = (int)actorId,
                 SkillCode = (int)skillCode,
+                SkillActionUid = skillActionUid,
                 DamageType = damageType,
                 Damage = damage,
                 IsCritical = damageType == CriticalDamageType,

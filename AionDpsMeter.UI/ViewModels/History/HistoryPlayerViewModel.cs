@@ -21,17 +21,7 @@ namespace AionDpsMeter.UI.ViewModels.History
         public bool    IsUser                => _stats.IsUser;
         public string     CombatPower           => DamageFormatter.Format(_stats.CombatPower);
 
-        public string PlayerNameDisplay
-        {
-            get
-            {
-                string name = _settingsService.IsNicknameHidden
-                    ? NicknameObfuscator.Mask(_stats.PlayerName)
-                    : _stats.PlayerName;
-
-                return name;
-            }
-        }
+        public string PlayerNameDisplay => _settingsService.IsNicknameHidden ? ClassName : PlayerName;
 
         public string  TotalDamageDisplay    => DamageFormatter.FormatFull(_stats.TotalDamage);
         public long    TotalDamage           => _stats.TotalDamage;

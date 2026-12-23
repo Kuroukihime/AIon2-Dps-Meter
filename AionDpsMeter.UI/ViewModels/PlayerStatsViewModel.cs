@@ -47,20 +47,7 @@ namespace AionDpsMeter.UI.ViewModels
         public string  ServerName        => _stats.ServerName;
         public bool    IsIdentified      => _stats.IsIdentified;
 
-        /// <summary>
-        /// Nickname formatted as <c>Name[Server]</c> when server is known, otherwise just <c>Name</c>.
-        /// When nickname hiding is enabled the name part is obfuscated.
-        /// </summary>
-        public string PlayerNameDisplay
-        {
-            get
-            {
-                string name = _settingsService.IsNicknameHidden
-                    ? NicknameObfuscator.Mask(_stats.PlayerName)
-                    : _stats.PlayerName;
-                return name;
-            }
-        }
+        public string PlayerNameDisplay => _settingsService.IsNicknameHidden ? ClassName : PlayerName;
 
         public string? PlayerIcon        => _stats.PlayerIcon;
         public string  ClassName         => _stats.ClassName;

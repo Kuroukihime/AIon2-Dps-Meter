@@ -107,12 +107,21 @@ namespace AionDpsMeter.UI.Services.Windowing
         }
         public void OpenHistory()
         {
-            var historyWindow = new HistoryWindow(sessionManager, settingsService)
+            if (windowManager.IsOpen(WindowKey.History))
             {
-                DataContext = new ViewModels.History.HistoryViewModel(sessionManager, settingsService),
-                Owner = MainWindow
+                windowManager.Focus(WindowKey.History);
+                return;
+            }
+
+            var area = Utils.ScreenHelper.GetWorkingAreaForWindow(MainWindow);
+            var historyWindow = new BlazorWindow(serviceProvider, typeof(HistoryPage),
+                windowParameter: nameof(HistoryPage.Host))
+            {
+                Title = "Combat history",
+                Width = Math.Min(1080, area.Width),
+                Height = Math.Min(720, area.Height)
             };
-            windowManager.Open(WindowKey.History, historyWindow, true, null, MainWindow);
+            windowManager.Open(WindowKey.History, historyWindow, true, owner: MainWindow);
         }
 
         public void OpenStatEff()

@@ -17,9 +17,9 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             r.ReadU16();    //opcode
 
             var entityId = r.ReadVarInt();
-            var mask = r.ReadU16();
+            var mask = r.ReadU32();
 
-            var isPlayerSummon = (mask & 0x0010) != 0;
+            var isPlayerSummon = (mask & 0x00000010) != 0;
 
             ReadMobGeneralInfo(r, out var mobCode);
             ReadMobState(r, out _, out var maxHp );
@@ -37,10 +37,10 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                ReadMobEntry(r);
             }
 
-            if ((mask & 0x0001) != 0) r.ReadU8();
-            if ((mask & 0x0002) != 0) r.ReadU8();
-            if ((mask & 0x0004) != 0) r.ReadU8();
-            if ((mask & 0x0008) != 0) r.ReadBit();
+            if ((mask & 0x00000001) != 0) r.ReadU8();
+            if ((mask & 0x00000002) != 0) r.ReadU8();
+            if ((mask & 0x00000004) != 0) r.ReadU8();
+            if ((mask & 0x00000008) != 0) r.ReadBit();
             var ownerId = r.ReadU32(); //mask & 0x0010
 
             entityTracker.RegisterSummon((int)entityId, (int)ownerId);
@@ -51,13 +51,15 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
         {
             var idMask = r.ReadU8();
             if ((idMask & 0x01) != 0) r.ReadLengthPrefixedString(); //owner name (only for player summoned entities)
-            r.Skip(2);
             mobCode = r.ReadU32();
 
             if ((idMask & 0x02) != 0) r.ReadU8();
             if ((idMask & 0x04) != 0) r.ReadU8();
-            if ((idMask & 0x08) != 0) r.ReadU8();
-            if ((idMask & 0x08) != 0) r.ReadU32();
+            if ((idMask & 0x08) != 0)
+            {
+                r.ReadU8();
+                r.ReadU32();
+            }
             if ((idMask & 0x10) != 0) r.ReadU8();
         }
 

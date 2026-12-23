@@ -1,4 +1,4 @@
-﻿using AionDpsMeter.Core.Models;
+using AionDpsMeter.Core.Models;
 using AionDpsMeter.Services.Models;
 using AionDpsMeter.Services.Services.Entity;
 using AionDpsMeter.Services.Services.Session.Persistence;
@@ -76,56 +76,59 @@ namespace AionDpsMeter.Services.Services.Session
       
         public HistorySessionPageResult GetHistoryPage(HistorySessionQuery query)
         {
+            int pageNumber = Math.Max(1, query.PageNumber);
+            int pageSize = Math.Clamp(query.PageSize, 1, 500);
+            int globalSkip = (pageNumber - 1) * pageSize;
+
+            // Only snapshot live combat under the capture lock. Database reads and
+            // decompression of historical player summaries can run independently.
+            List<HistorySessionListItem> running;
             lock (lockObject)
             {
-                int pageNumber = Math.Max(1, query.PageNumber);
-                int pageSize = Math.Clamp(query.PageSize, 1, 500);
-                int globalSkip = (pageNumber - 1) * pageSize;
-
-                var running = targetEntries.Values
+                running = targetEntries.Values
                     .Select(e => e.CurrentSession)
                     .Where(s => s is not null && s is { IsCompleted: false, TargetInfo.IsBoss: true })
                     .Select(s => CreateListItem(s!))
                     .Where(s => IsMatch(s, query))
                     .OrderByDescending(x => x.SessionEnd)
                     .ToList();
+            }
 
-                var runningIds = running.Select(x => x.SessionId).ToHashSet();
-                int persistedCount = historyStore.GetSessionCount(
+            var runningIds = running.Select(x => x.SessionId).ToHashSet();
+            int persistedCount = historyStore.GetSessionCount(
+                query.DateFrom,
+                query.DateTo,
+                query.BossNameContains,
+                runningIds);
+
+            int totalCount = running.Count + persistedCount;
+
+            int runningSkip = Math.Min(globalSkip, running.Count);
+            int runningTake = Math.Min(pageSize, Math.Max(0, running.Count - runningSkip));
+            var pageItems = running.Skip(runningSkip).Take(runningTake).ToList();
+
+            int persistedTake = pageSize - pageItems.Count;
+            if (persistedTake > 0)
+            {
+                int persistedSkip = Math.Max(0, globalSkip - running.Count);
+                var persistedPage = historyStore.GetSessionPage(
                     query.DateFrom,
                     query.DateTo,
                     query.BossNameContains,
+                    persistedSkip,
+                    persistedTake,
                     runningIds);
 
-                int totalCount = running.Count + persistedCount;
-
-                int runningSkip = Math.Min(globalSkip, running.Count);
-                int runningTake = Math.Min(pageSize, Math.Max(0, running.Count - runningSkip));
-                var pageItems = running.Skip(runningSkip).Take(runningTake).ToList();
-
-                int persistedTake = pageSize - pageItems.Count;
-                if (persistedTake > 0)
-                {
-                    int persistedSkip = Math.Max(0, globalSkip - running.Count);
-                    var persistedPage = historyStore.GetSessionPage(
-                        query.DateFrom,
-                        query.DateTo,
-                        query.BossNameContains,
-                        persistedSkip,
-                        persistedTake,
-                        runningIds);
-
-                    pageItems.AddRange(persistedPage);
-                }
-
-                return new HistorySessionPageResult
-                {
-                    Items = pageItems,
-                    TotalCount = totalCount,
-                    PageNumber = pageNumber,
-                    PageSize = pageSize,
-                };
+                pageItems.AddRange(persistedPage);
             }
+
+            return new HistorySessionPageResult
+            {
+                Items = pageItems,
+                TotalCount = totalCount,
+                PageNumber = pageNumber,
+                PageSize = pageSize,
+            };
         }
 
         public HistorySessionSnapshot? GetHistorySession(Guid sessionId)
@@ -138,9 +141,9 @@ namespace AionDpsMeter.Services.Services.Session
 
                 if (live is not null)
                     return HistorySessionSnapshot.From(live);
-
-                return historyStore.GetSession(sessionId);
             }
+
+            return historyStore.GetSession(sessionId);
         }
 
         public IReadOnlyCollection<PlayerStats> PlayerStats
@@ -419,8 +422,9 @@ namespace AionDpsMeter.Services.Services.Session
                 SessionStart = session.SessionStart,
                 SessionEnd = session.LastHitTime,
                 State = session.State,
+                PlayerStats = playerStats.ToList(),
                 TotalDamage = playerStats.Sum(p => p.TotalDamage),
-                PlayerCount = playerStats.Count(p => p.IsIdentified || p.DamagePercentage > 1),
+                PlayerCount = playerStats.Count(p => p.IsUser || p.IsIdentified || p.DamagePercentage > 1),
             };
         }
 

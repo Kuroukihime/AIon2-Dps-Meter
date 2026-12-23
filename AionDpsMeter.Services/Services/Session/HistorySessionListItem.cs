@@ -1,3 +1,5 @@
+using AionDpsMeter.Services.Models;
+
 namespace AionDpsMeter.Services.Services.Session
 {
     public sealed class HistorySessionListItem
@@ -11,6 +13,10 @@ namespace AionDpsMeter.Services.Services.Session
         public SessionState State { get; init; }
         public long TotalDamage { get; init; }
         public int PlayerCount { get; init; }
+
+        // Summaries only. Fetch hit logs, skills and buffs on demand.
+        public IReadOnlyList<PlayerStats> PlayerStats { get; init; } = [];
+        public double? CurrentPlayerDps => PlayerStats.FirstOrDefault(p => p.IsUser)?.DamagePerSecond;
 
         public TimeSpan Duration => SessionEnd > SessionStart ? SessionEnd - SessionStart : TimeSpan.Zero;
     }
