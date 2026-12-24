@@ -5,16 +5,19 @@
 @using AionDpsMeter.UI.ViewModels
 @implements IDisposable
 @page "/"
+<CascadingValue Value="Preview" IsFixed="true">
 @if(UiStyle == 1)
 {
     <MainDpsStyle2 viewModel="@viewModel" />
 }
 else
 {
-   <MainDpsMinimal viewModel="@viewModel" /> 
+    <MainDpsMinimal viewModel="@viewModel" />
 }
+</CascadingValue>
 
 @code {
+    [Parameter, EditorRequired] public Views.Controls.PlayerPreview Preview { get; set; } = null!;
     [Inject] private CombatSessionManager SessionManager { get; set; } = null!;
     [Inject] private IAppSettingsService SettingsService { get; set; } = null!;
     [Inject] private UpdateCheckerService UpdateChecker { get; set; } = null!;
@@ -33,6 +36,7 @@ else
 
     public void Dispose()
     {
+        Preview.HidePreview();
         viewModel?.Dispose();
     }
 

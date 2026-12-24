@@ -279,6 +279,10 @@
     box-sizing: border-box;
 }
 
+.s2-row-wrap:hover .s2-row-root {
+    border-color: rgba(142, 179, 255, 0.6);
+}
+
 /* ---- damage fill ---- */
 
 .s2-row-fill {
