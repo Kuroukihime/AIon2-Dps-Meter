@@ -55,11 +55,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             var castId = r.ReadVarInt();
             var buffId = (int)r.ReadU32() / 10;
 
-            if (!gameData.IsBuff(buffId)) return;
-            var skill = gameData.GetSkillOrDefault(buffId);
-
             var durationMs = r.ReadU64();
-            if (durationMs < 100 || durationMs > MaxReasonableBuffDurationMs) return;
 
             r.ReadU64(); //expiresAt 
 
@@ -77,6 +73,12 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             if ((mask & 0x08) != 0) r.ReadU32(); 
             if ((mask & 0x010) != 0) r.Skip(12); 
 
+
+            if (gameData.IsExcludedSkill(buffId) || !gameData.IsBuff(buffId)) return;
+            if (durationMs < 100 || durationMs > MaxReasonableBuffDurationMs) return;
+
+            var skill = gameData.GetSkillOrDefault(buffId);
+            if (skill.Id != buffId && gameData.IsExcludedSkill(skill.Id)) return;
 
             var buffEvent = new BuffEvent
             {

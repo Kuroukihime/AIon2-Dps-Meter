@@ -13,6 +13,7 @@ namespace AionDpsMeter.Core.GameData.Repositories
         private readonly Dictionary<int, Skill> skillsByPrefix = [];
         private HashSet<int> dotSkillIds = new();
         private HashSet<int> healingSkillIds = new();
+        private HashSet<int> excludedSkillIds = new();
 
         public void Load(string path)
         {
@@ -67,6 +68,14 @@ namespace AionDpsMeter.Core.GameData.Repositories
             dotSkillIds = new HashSet<int>(ids);
           
         }
+
+        public void LoadExcludedSkillIds(string path)
+        {
+            excludedSkillIds = JsonSerializer.Deserialize<HashSet<int>>(File.ReadAllText(path))
+                ?? throw new InvalidDataException("Failed to deserialize excluded_skill_ids.json");
+        }
+
+        public bool IsExcludedSkill(int skillId) => excludedSkillIds.Contains(skillId);
 
         public void LoadHealingSkills(string path)
         {

@@ -38,6 +38,7 @@ namespace AionDpsMeter.Core.GameData.Services
             Skills.Load(Path.Combine(dataDir, "skills.json"));
             Skills.LoadDotSkillIds(Path.Combine(dataDir, "dot_skill_ids.json"));
             Skills.LoadHealingSkills(Path.Combine(dataDir, "healing_skill_ids.json"));
+            Skills.LoadExcludedSkillIds(Path.Combine(dataDir, "excluded_skill_ids.json"));
             Mobs.Load(Path.Combine(dataDir, "mobs.json"));
 
         }
@@ -53,6 +54,7 @@ namespace AionDpsMeter.Core.GameData.Services
 
         public bool IsTheostone(int skillCode) => Skills.IsTheostone(skillCode);
         public bool IsHealingSkill(int skillCode) => Skills.IsHealingSkill(skillCode);
+        public bool IsExcludedSkill(int skillCode) => Skills.IsExcludedSkill(skillCode);
         public bool IsDotDamageSkill(int skillCode) => Skills.IsDotDamageSkill(skillCode);
 
         public Skill GetSkillOrDefault(int skillCode) => Skills.GetOrDefault(skillCode);
