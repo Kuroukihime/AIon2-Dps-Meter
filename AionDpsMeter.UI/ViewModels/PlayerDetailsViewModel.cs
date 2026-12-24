@@ -19,9 +19,11 @@ namespace AionDpsMeter.UI.ViewModels
         private readonly string? _playerIcon;
         private readonly string? _classIcon;
         private readonly DispatcherTimer? _updateTimer;
-        private int _knownCombatLogCount;
+        public event Action? Updated;
+        public IReadOnlyList<PlayerDamage> Hits { get; private set; } = [];
+        public IReadOnlyList<BuffEvent> BuffEvents { get; private set; } = [];
 
-   
+        public int ClassId { get; private set; }
         public bool IsSnapshot { get; }
 
         [ObservableProperty] private ObservableCollection<SkillStatsViewModel> _skills = new();
@@ -35,9 +37,7 @@ namespace AionDpsMeter.UI.ViewModels
         [ObservableProperty] private bool _filterPerfectHits;
         [ObservableProperty] private bool _filterDoubleDamageHits;
         [ObservableProperty] private ObservableCollection<BuffStatsViewModel> _buffs = new();
-        [ObservableProperty] private int _selectedTabIndex;
         [ObservableProperty] private string _playerNameDisplay;
-        [ObservableProperty] private string _serverName = string.Empty;
         [ObservableProperty] private string _classNameDisplay = string.Empty;
         [ObservableProperty] private string? _playerIconDisplay;
         [ObservableProperty] private string? _classIconDisplay;
@@ -71,24 +71,6 @@ namespace AionDpsMeter.UI.ViewModels
 
         private const string AllSkillsFilter = "All Skills";
 
-        // View toggle: 0=Skills, 1=Log, 2=Graph
-        [ObservableProperty] private bool _showCombatLog;
-        [ObservableProperty] private bool _showGraph;
-
-        public bool ShowSkills => !ShowCombatLog && !ShowGraph;
-
-        partial void OnShowCombatLogChanged(bool value)
-        {
-            if (value) ShowGraph = false;
-            OnPropertyChanged(nameof(ShowSkills));
-        }
-
-        partial void OnShowGraphChanged(bool value)
-        {
-            if (value) ShowCombatLog = false;
-            OnPropertyChanged(nameof(ShowSkills));
-        }
-
         public ObservableCollection<CombatLogSkillFilterItem> CombatLogSkills
         {
             get => _combatLogSkills;
@@ -111,7 +93,7 @@ namespace AionDpsMeter.UI.ViewModels
         partial void OnFilterPerfectHitsChanged(bool value) => ApplyCombatLogFilters();
         partial void OnFilterDoubleDamageHitsChanged(bool value) => ApplyCombatLogFilters();
 
-        public string PlayerNameWithServer => _settingsService.IsNicknameHidden ? ClassNameDisplay : PlayerNameDisplay;
+        public bool IsNicknameHidden => _settingsService.IsNicknameHidden;
 
         public bool HasPlayerIcon => !string.IsNullOrEmpty(_playerIcon);
         public bool HasClassIcon  => !string.IsNullOrEmpty(_classIcon);
@@ -134,9 +116,9 @@ namespace AionDpsMeter.UI.ViewModels
                 classIcon: player.ClassIcon,
                 settingsService: settingsService,
                 combatPower: player.CombatPower,
-                serverName: player.ServerName,
                 isSnapshot: true);
 
+            vm.ClassId = player.ClassId;
             vm.TotalDamageDisplay        = player.TotalDamageDisplay;
             vm.DpsDisplay                = player.DpsDisplay;
             vm.TotalHits                 = player.HitCount;
@@ -160,19 +142,7 @@ namespace AionDpsMeter.UI.ViewModels
                 vm.Buffs.Add(buff);
             vm.BuffCount = vm.Buffs.Count;
 
-            // Combat log from raw hits (newest first — same order as the live view)
-            foreach (var hit in player.RawHits)
-                vm.CombatLog.Add(new CombatLogEntryViewModel(hit));
-
-            vm.RefreshCombatLogSkillOptions();
-            vm.ApplyCombatLogFilters();
-
-            // Graph data from raw hits + buff events
-            var (pts, buffTimeline, totalSec) = GraphDataCalculator.Compute(player.RawHits, player.RawBuffEvents);
-            vm.GraphPoints           = pts;
-            vm.GraphBuffTimeline     = buffTimeline;
-            vm.GraphTotalDurationSec = totalSec;
-
+            vm.SetEvents(player.RawHits, player.RawBuffEvents);
             return vm;
         }
 
@@ -185,7 +155,6 @@ namespace AionDpsMeter.UI.ViewModels
             string? classIcon,
             IAppSettingsService settingsService,
             string combatPower = "",
-            string serverName = "",
             bool isSnapshot = false)
         {
             IsSnapshot         = isSnapshot;
@@ -199,7 +168,6 @@ namespace AionDpsMeter.UI.ViewModels
             _playerIconDisplay = playerIcon;
             _classIconDisplay  = classIcon;
             _combatPower       = combatPower;
-            _serverName        = serverName;
 
             _settingsService.SettingsChanged += OnSettingsChanged;
 
@@ -209,7 +177,7 @@ namespace AionDpsMeter.UI.ViewModels
 
             if (!isSnapshot)
             {
-                _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(66) };
+                _updateTimer = new DispatcherTimer { Interval = TimeSpan.FromMilliseconds(300) };
                 _updateTimer.Tick += OnUpdateTimerTick;
                 _updateTimer.Start();
                 RefreshData();
@@ -218,21 +186,8 @@ namespace AionDpsMeter.UI.ViewModels
 
         private void OnSettingsChanged(object? sender, EventArgs e)
         {
-            OnPropertyChanged(nameof(PlayerNameWithServer));
-        }
-
-        [RelayCommand]
-        private void ToggleCombatLog()
-        {
-            if (ShowCombatLog) { ShowCombatLog = false; }
-            else if (ShowGraph) { ShowGraph = false; }
-            else { ShowCombatLog = true; }
-        }
-
-        [RelayCommand]
-        private void ShowGraphView()
-        {
-            ShowGraph = true;
+            OnPropertyChanged(nameof(IsNicknameHidden));
+            Updated?.Invoke();
         }
 
         [RelayCommand]
@@ -253,20 +208,36 @@ namespace AionDpsMeter.UI.ViewModels
 
         private void RefreshData()
         {
+            if (_sessionManager is null) return;
+            var (hits, buffs) = _sessionManager.GetPlayerEvents(_playerId);
+            SetEvents(hits, buffs);
+
             RefreshSkills();
             RefreshBuffs();
-            RefreshCombatLog();
             RefreshPlayerSummary();
-            RefreshGraphData();
+            Updated?.Invoke();
         }
 
-        private void RefreshGraphData()
+        private void SetEvents(IReadOnlyList<PlayerDamage> hits, IReadOnlyList<BuffEvent> buffs)
         {
-            if (_sessionManager is null) return;
-            var (pts, buffTimeline, totalSec) = _sessionManager.GetPlayerGraphData(_playerId);
-            GraphPoints           = pts;
-            GraphBuffTimeline     = buffTimeline;
-            GraphTotalDurationSec = totalSec;
+            if (!Hits.SequenceEqual(hits))
+            {
+                // Logs arrive newest first. Reuse existing rows unless the target or session changed.
+                int added = hits.Count - Hits.Count;
+                if (Hits.Count == 0 || added < 0 || !hits.Skip(added).SequenceEqual(Hits))
+                    CombatLog = new(hits.Select(hit => new CombatLogEntryViewModel(hit)));
+                else
+                    for (int i = added - 1; i >= 0; i--)
+                        CombatLog.Insert(0, new CombatLogEntryViewModel(hits[i]));
+
+                Hits = hits;
+                RefreshCombatLogSkillOptions();
+            }
+            else if (BuffEvents.SequenceEqual(buffs))
+                return;
+
+            BuffEvents = buffs;
+            (GraphPoints, GraphBuffTimeline, GraphTotalDurationSec) = GraphDataCalculator.Compute(hits, buffs);
         }
 
         private void RefreshPlayerSummary()
@@ -276,6 +247,7 @@ namespace AionDpsMeter.UI.ViewModels
             var playerStats = _sessionManager.PlayerStats.FirstOrDefault(p => p.PlayerId == _playerId);
             if (playerStats is not null)
             {
+                ClassId = playerStats.ClassId;
                 TotalDamageDisplay        = DamageFormatter.FormatFull(playerStats.TotalDamage);
                 DpsDisplay                = DamageFormatter.Format(playerStats.DamagePerSecond);
                 TotalHits                 = playerStats.HitCount;
@@ -289,11 +261,8 @@ namespace AionDpsMeter.UI.ViewModels
                 CombatDurationDisplay     = DamageFormatter.FormatDuration(playerStats.CombatDuration);
                 if (playerStats.CombatPower > 0)
                     CombatPower = DamageFormatter.Format(playerStats.CombatPower);
-                if (!string.IsNullOrEmpty(playerStats.ServerName))
-                {
-                    ServerName = playerStats.ServerName;
-                    OnPropertyChanged(nameof(PlayerNameWithServer));
-                }
+                if (!string.IsNullOrEmpty(playerStats.PlayerName))
+                    PlayerNameDisplay = playerStats.PlayerName;
             }
 
             var targetInfo = _sessionManager.GetActiveTargetInfo();
@@ -370,49 +339,12 @@ namespace AionDpsMeter.UI.ViewModels
             {
                 if (i >= Buffs.Count) return false;
                 var existing = Buffs[i];
-                if (existing.BuffId != stat.BuffId || existing.ApplicationCount != stat.ApplicationCount)
+                if (existing.BuffId != stat.BuffId || existing.ApplicationCount != stat.ApplicationCount ||
+                    existing.EffectiveDurationSec != stat.EffectiveDurationSeconds)
                     return false;
                 i++;
             }
             return true;
-        }
-
-        private void RefreshCombatLog()
-        {
-            if (_sessionManager is null) return;
-
-            var allEntries = _sessionManager.GetPlayerCombatLog(_playerId);
-            bool combatLogChanged = false;
-
-            if (allEntries.Count < _knownCombatLogCount)
-            {
-                CombatLog.Clear();
-                _knownCombatLogCount = 0;
-                Skills.Clear();
-                SkillCount = 0;
-                combatLogChanged = true;
-            }
-
-            if (allEntries.Count > _knownCombatLogCount)
-            {
-                int newCount = allEntries.Count - _knownCombatLogCount;
-                for (int i = newCount - 1; i >= 0; i--)
-                    CombatLog.Insert(0, new CombatLogEntryViewModel(allEntries[i]));
-                _knownCombatLogCount = allEntries.Count;
-                combatLogChanged = true;
-
-                while (CombatLog.Count > 200)
-                {
-                    CombatLog.RemoveAt(CombatLog.Count - 1);
-                    combatLogChanged = true;
-                }
-            }
-
-            if (combatLogChanged)
-            {
-                RefreshCombatLogSkillOptions();
-                ApplyCombatLogFilters();
-            }
         }
 
         private void RefreshCombatLogSkillOptions()

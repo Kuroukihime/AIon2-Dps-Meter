@@ -1,0 +1,80 @@
+<div class="scroll graph">
+    @if (Model.GraphPoints.Count == 0) { <p>No damage recorded.</p> }
+    else
+    {
+        var points = Model.GraphPoints;
+        var peak = Math.Max(1, points.Max(p => Math.Max(p.PerSecondDamage, p.CumulativeDps)));
+        var duration = Model.GraphTotalDurationSec;
+        var focus = selected is int i && i < points.Count ? points[i] : points[^1];
+        var second = Math.Min(duration, focus.SecondOffset);
+        var cursor = FormattableString.Invariant($"left:{100 * second / duration}%");
+        string Line(bool average) => string.Join(" ", points.Select(p =>
+            FormattableString.Invariant($"{1000d * Math.Min(duration, p.SecondOffset) / duration:F2},{200 - 200d * (average ? p.CumulativeDps : p.PerSecondDamage) / peak:F2}")));
+
+        <div class="chartHead">
+            <strong>@second.ToString("0.##")s</strong>
+            <span class="mint">Rolling DPS (5s) <b>@focus.PerSecondDamage.ToString("N0")</b></span>
+            <span class="blue">Fight average <b>@focus.CumulativeDps.ToString("N0")</b></span>
+        </div>
+        <div class="plot" @onmouseleave="() => selected = null">
+            @for (int tick = 0; tick <= 4; tick++)
+            {
+                <div class="gridline" style="bottom:@(tick * 25)%"><span>@DamageFormatter.Format(peak * tick / 4)</span></div>
+            }
+            <svg viewBox="0 0 1000 200" preserveAspectRatio="none">
+                <polygon points="0,200 @Line(false) 1000,200" fill="#65e2c215" />
+                <polyline points="@Line(false)" stroke="var(--mint)" />
+                <polyline points="@Line(true)" stroke="var(--blue)" stroke-dasharray="6 3" />
+            </svg>
+            @if (selected.HasValue)
+            {
+                <div class="cursor" style="@cursor">
+                    <i class="mint" style="@FormattableString.Invariant($"bottom:{100d * focus.PerSecondDamage / peak}%")"></i>
+                    <i class="blue" style="@FormattableString.Invariant($"bottom:{100d * focus.CumulativeDps / peak}%")"></i>
+                </div>
+            }
+            @for (int index = 0; index < points.Count; index++)
+            {
+                var bucket = index;
+                var time = Math.Min(duration, points[index].SecondOffset);
+                var left = index == 0 ? 0 : (points[index - 1].SecondOffset + time) / 2;
+                var right = index == points.Count - 1 ? duration : (time + Math.Min(duration, time + 1)) / 2;
+                <div class="bucket" style="@FormattableString.Invariant($"flex-grow:{(right - left) / duration * 1000}")"
+                     @onmouseenter="() => selected = bucket"></div>
+            }
+        </div>
+        <div class="axis">
+            @for (int tick = 0; tick <= 5; tick++)
+            {
+                <span style="left:@(tick * 20)%">@((duration * tick / 5).ToString("0.##"))s</span>
+            }
+        </div>
+        @if (Model.GraphBuffTimeline.Count > 0) { <strong>Buff uptime</strong> }
+        @foreach (var buff in Model.GraphBuffTimeline.GroupBy(b => b.BuffId).OrderByDescending(g => g.Sum(b => b.EndSec - b.StartSec)))
+        {
+            var info = buff.First();
+            var uptime = buff.Sum(b => b.EndSec - b.StartSec) / duration;
+            <div class="track" @key="buff.Key">
+                <span class="name" title="@info.BuffName">
+                    @if (!string.IsNullOrEmpty(info.BuffIcon)) { <img src="@info.BuffIcon" alt="" /> }
+                    <span>@info.BuffName</span>
+                </span>
+                <span>@uptime.ToString("P0")</span>
+                <div>
+                    @foreach (var range in buff)
+                    {
+                        <i class="@(selected.HasValue && range.StartSec <= second && range.EndSec > second ? "active" : "")"
+                           style="@FormattableString.Invariant($"left:{100 * range.StartSec / duration}%;width:{100 * (range.EndSec - range.StartSec) / duration}%")"
+                           title="@($"{range.BuffName} · {range.StartSec:F2}–{range.EndSec:F2}s · ×{range.Count}")"></i>
+                    }
+                    @if (selected.HasValue) { <div class="cursor" style="@cursor"></div> }
+                </div>
+            </div>
+        }
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PlayerDetailsViewModel Model { get; set; } = null!;
+    private int? selected;
+}

@@ -1,4 +1,4 @@
-﻿namespace AionDpsMeter.Core.Models
+namespace AionDpsMeter.Core.Models
 {
     public sealed class PlayerDamage
     {
@@ -11,6 +11,8 @@
         public byte? SkillActionUid { get; init; }
         public CharacterClass CharacterClass { get; init; } = null!;
         public long Damage { get; set; }
+        // Percentage points. DoT packets and older history have no speed sample.
+        public double? AttackSpeed { get; init; }
         public bool IsCritical { get; init; }
         public bool IsBackAttack { get; init; }
         public bool IsFrontAttack { get; init; }

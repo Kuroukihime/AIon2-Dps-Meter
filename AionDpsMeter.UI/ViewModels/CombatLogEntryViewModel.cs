@@ -12,6 +12,7 @@ namespace AionDpsMeter.UI.ViewModels
             _damageEvent = damageEvent;
         }
 
+        public PlayerDamage Hit => _damageEvent;
         public DateTime DateTime      => _damageEvent.DateTime;
         public string TimeFormatted   => _damageEvent.DateTime.ToString("HH:mm:ss.fff");
         public string SourceName      => _damageEvent.SourceEntity.Name;

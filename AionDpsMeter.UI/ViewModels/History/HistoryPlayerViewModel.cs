@@ -15,6 +15,7 @@ namespace AionDpsMeter.UI.ViewModels.History
         public string  ServerName            => _stats.ServerName;
         public string? PlayerIcon            => _stats.PlayerIcon;
         public bool    HasPlayerIcon         => !string.IsNullOrEmpty(_stats.PlayerIcon);
+        public int     ClassId               => _stats.ClassId;
         public string  ClassName             => _stats.ClassName;
         public string? ClassIcon             => _stats.ClassIcon;
         public bool    HasClassIcon          => !string.IsNullOrEmpty(_stats.ClassIcon);

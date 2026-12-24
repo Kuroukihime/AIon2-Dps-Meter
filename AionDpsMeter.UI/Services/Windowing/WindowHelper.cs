@@ -1,4 +1,4 @@
-﻿using AionDpsMeter.Services.Services.Session;
+using AionDpsMeter.Services.Services.Session;
 using AionDpsMeter.Services.Services.Settings;
 using AionDpsMeter.Services.Services.Update;
 using AionDpsMeter.Core.Windowing;
@@ -161,8 +161,7 @@ namespace AionDpsMeter.UI.Services.Windowing
                     null,
                     player.ClassIcon,
                     settingsService,
-                    player.CombatPower,
-                    player.ServerName),
+                    player.CombatPower),
                 Owner = MainWindow
             };
             windowManager.Open(WindowKey.PlayerDetails, detailsWindow, false, null, MainWindow);

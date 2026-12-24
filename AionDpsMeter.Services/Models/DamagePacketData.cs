@@ -15,7 +15,7 @@
         public bool IsPerfect { get; init; }
         public bool IsDoubleDamage { get; init; }
         public DateTime Timestamp { get; init; } = DateTime.Now;
-        public int UnknownVarInt { get; init; }
+        public int AttackSpeed { get; init; }
         public int MultihitCount { get; init; }
         public int[] MultihitDamageArray { get; init; } = Array.Empty<int>();
     }

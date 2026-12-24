@@ -105,7 +105,7 @@ public sealed class CombatHistoryStoreTests
             {
                 SourceEntity = new Player { Id = player }, TargetEntity = target,
                 Skill = new Skill { Id = skill }, Damage = 100, IsDot = dot,
-                SkillActionUid = uid, DateTime = start.AddMilliseconds(milliseconds)
+                AttackSpeed = dot ? null : 23.7, SkillActionUid = uid, DateTime = start.AddMilliseconds(milliseconds)
             });
 
         Hit(0, 255);
@@ -138,6 +138,7 @@ public sealed class CombatHistoryStoreTests
         store.FlushPendingSaves();
 
         var saved = Assert.IsType<HistorySessionSnapshot>(store.GetSession(session.SessionId));
+        Assert.All(saved.HitsByPlayer[42], hit => Assert.Equal(hit.IsDot ? null : (double?)23.7, hit.AttackSpeed));
         Assert.Equal(expected, Assert.Single(saved.SkillStatsByPlayer[42], s => s.SkillId == 1).CastTimes);
 
         using var db = factory.CreateDbContext();
@@ -152,6 +153,7 @@ public sealed class CombatHistoryStoreTests
             """;
         db.SaveChanges();
         var legacy = Assert.IsType<HistorySessionSnapshot>(store.GetSession(session.SessionId));
+        Assert.All(legacy.HitsByPlayer[42], hit => Assert.Null(hit.AttackSpeed));
         var legacySkill = new SkillStatsViewModel(Assert.Single(legacy.SkillStatsByPlayer[42]));
         Assert.Equal("\u2014", legacySkill.CastCountFormatted);
         Assert.Equal("\u2014", legacySkill.AverageCastIntervalFormatted);
