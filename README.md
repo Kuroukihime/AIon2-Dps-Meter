@@ -65,7 +65,7 @@ Simulate stat changes and see their exact damage impact **before** committing th
 **Q: Why are some summon skills registered as a separate unknown entity?**
  - This is a rare edge case. It happens when a summon is spawned outside your render range, meaning the meter missed the summoning event and could not link the summon's ID to the owning player.
 
- ### Q: Why does the DPS meter feel laggy or update unevenly?
+**Q: Why does the DPS meter feel laggy or update unevenly**
 
 Windows may be limiting the DPS meter's performance to save power, especially when the game is in focus. This can cause the overlay to refresh less smoothly.
 
