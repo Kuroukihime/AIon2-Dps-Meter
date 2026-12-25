@@ -15,6 +15,7 @@ namespace AionDpsMeter.UI.Views
         private readonly IAppSettingsService settingsService;
         private DispatcherTimer? _saveBoundsTimer;
         private GlobalHotkey? _globalHotkey;
+        private readonly HotkeyWindowVisibility _visibility = new();
         private readonly IWindowManagerService windowManager;
         private readonly WindowHelper windowHelper;
 
@@ -31,15 +32,13 @@ namespace AionDpsMeter.UI.Views
 
             RestoreWindowBounds();
 
-            MainBorder.Opacity = settingsService.WindowOpacity;
+            settingsService.SettingsChanged += (_, _) => Dispatcher.InvokeAsync(RegisterToggleHotkey);
 
-            settingsService.SettingsChanged += (_, _) =>
-                Dispatcher.InvokeAsync(() =>
-                {
-                    MainBorder.Opacity = settingsService.WindowOpacity;
-                    RegisterToggleHotkey();
-                });
-
+            StateChanged += (_, _) =>
+            {
+                if (WindowState != WindowState.Minimized)
+                    _visibility.Restore(Application.Current.Windows.OfType<Window>(), CanRestore);
+            };
             Loaded += (_, _) => RegisterToggleHotkey();
             Loaded += (_, _) => InitializeStyle2WebView();
             windowManager.CloseAppCommand += OnCloseCommand;
@@ -84,26 +83,16 @@ namespace AionDpsMeter.UI.Views
             }
         }
 
-        private void ToggleWindowVisibility()
-        {
-            var appWindows = Application.Current.Windows.OfType<Window>().ToList();
+        private void ToggleWindowVisibility() =>
+            _visibility.Toggle(this, Application.Current.Windows.OfType<Window>(), CanRestore);
 
-            if (WindowState != WindowState.Minimized)
+        private bool CanRestore(Window window) => window switch
             {
-                foreach (var window in appWindows)
-                    window.WindowState = WindowState.Minimized;
-            }
-            else
-            {
-                foreach (var window in appWindows)
-                {
-                    window.WindowState = WindowState.Normal;
-                    window.Activate();
-                }
-                Activate();
-            }
-        }
-
+                BuffOverlayWindow => settingsService.BufOverlaySettings.Enabled,
+                SkillCdOverlayWindow => settingsService.SkillCdOverlaySettings.Enabled,
+                InsigniaProcOverlayWindow => settingsService.EnableInsigniaProcOverlay,
+                _ => true
+            };
 
         private void RestoreWindowBounds()
         {

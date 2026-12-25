@@ -13,7 +13,7 @@ public partial class PlayerPreview : Popup, IAsyncDisposable
     internal PlayerPreviewViewModel? Model { get; private set; }
     internal event Action? Updated;
     private readonly DispatcherTimer timer = new();
-    private PlayerRenderState? player;
+    private long? playerId;
     private MainDpsViewModel? meter;
 
     public PlayerPreview(IServiceProvider services)
@@ -41,7 +41,7 @@ public partial class PlayerPreview : Popup, IAsyncDisposable
     internal void BeginHover(PlayerRenderState row, MainDpsViewModel model)
     {
         HidePreview();
-        player = row;
+        playerId = row.PlayerId;
         meter = model;
         timer.Interval = TimeSpan.FromMilliseconds(300);
         timer.Start();
@@ -56,13 +56,13 @@ public partial class PlayerPreview : Popup, IAsyncDisposable
             Model = null;
             Updated?.Invoke();
         }
-        player = null;
+        playerId = null;
         meter = null;
     }
 
     private void RefreshPreview()
     {
-        if (player == null || meter == null || !meter.Players.Contains(player) ||
+        if (playerId is not long id || meter == null ||
             !PlacementTarget.IsVisible ||
             !new Rect(PlacementTarget.RenderSize).Contains(Mouse.GetPosition(PlacementTarget)))
         {
@@ -70,7 +70,7 @@ public partial class PlayerPreview : Popup, IAsyncDisposable
             return;
         }
 
-        var preview = meter.GetPlayerPreview(player);
+        var preview = meter.GetPlayerPreview(id);
         if (preview == null)
         {
             HidePreview();

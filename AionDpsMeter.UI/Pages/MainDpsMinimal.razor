@@ -1,11 +1,10 @@
-@using System.Globalization
 @code {
     [CascadingParameter] private Views.Controls.PlayerPreview Preview { get; set; } = null!;
 }
 @if (ViewModel != null)
 {
 
-    <div class="dps-meter-dynamic">
+    <div class="dps-meter-dynamic" style="@ViewModel.OpacityStyle">
         <div class="header-module">
             <div class="header-top" @onmousedown="ViewModel.BeginDrag">
                 <div class="header-row header-row-top">
@@ -35,7 +34,7 @@
                 </div>
             </div>
             <div class="boss-hp-track">
-                <div class="boss-hp-fill" style="width:@($"{ViewModel.ClampPercent(ViewModel.ActiveTargetHpPercentage).ToString("0.##", CultureInfo.InvariantCulture)}%")"></div>
+                <div class="boss-hp-fill" style="@ViewModel.GetBarTransform(ViewModel.ActiveTargetHpPercentage)"></div>
             </div>
         </div>
 
@@ -52,7 +51,7 @@
         <div class="players-list">
             @foreach (var player in ViewModel.Players)
             {
-                <div @key="player" class="player-module @ViewModel.GetIsUserClass(player)"
+                <div @key="player.PlayerId" class="player-module @ViewModel.GetIsUserClass(player)"
                      @onmouseenter="() => Preview.BeginHover(player, ViewModel)"
                      @onmouseleave="Preview.HidePreview" @onmousedown="Preview.HidePreview"
                      @onclick="() => ViewModel.OpenPlayerDetails(player)">

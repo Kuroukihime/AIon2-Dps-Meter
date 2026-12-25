@@ -1,27 +1,25 @@
 ﻿namespace AionDpsMeter.UI.ViewModels
 {
-    public class PlayerRenderState
+    public sealed record PlayerRenderState
     {
-        public long PlayerId { get; set; }
-        public bool IsUser { get; set; }
-        public string ClassId { get; set; } = string.Empty;
-        public string ClassName { get; set; } = string.Empty;
-        public string ServerName { get; set; } = string.Empty;
+        public long PlayerId { get; init; }
+        public bool IsUser { get; init; }
+        public string ClassId { get; init; } = string.Empty;
+        public string ClassName { get; init; } = string.Empty;
+        public string ServerName { get; init; } = string.Empty;
 
-        public string PlayerNameDisplay { get; set; } = string.Empty;
-        public string DeathsDisplay { get; set; } = string.Empty;
+        public string PlayerNameDisplay { get; init; } = string.Empty;
+        public string DeathsDisplay { get; init; } = string.Empty;
 
-        public long TotalDamage { get; set; }
-        public string TotalDamageFormatted { get; set; } = string.Empty;
-        public string DpsFormatted { get; set; } = string.Empty;
-        public double DamagePercentage { get; set; }
-        public string CombatPower { get; set; } = string.Empty;
-        public string IconUrl { get; set; } = string.Empty;
-        public string? ClassIcon { get; set; }
-        public double CriticalRate { get; set; }
+        public long TotalDamage { get; init; }
+        public string TotalDamageFormatted { get; init; } = string.Empty;
+        public string DpsFormatted { get; init; } = string.Empty;
+        public double DamagePercentage { get; init; }
+        public string CombatPower { get; init; } = string.Empty;
+        public string IconUrl { get; init; } = string.Empty;
+        public string? ClassIcon { get; init; }
+        public double CriticalRate { get; init; }
 
-        public double VisualAbsolutePercentage { get; set; }
-        public double VisualRelativePercentage { get; set; }
-        public double EffectivePercentage { get; set; }
+        public double EffectivePercentage { get; init; }
     }
 }
