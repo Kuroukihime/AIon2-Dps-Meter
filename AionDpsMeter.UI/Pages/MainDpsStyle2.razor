@@ -1,9 +1,11 @@
-@using System.Globalization
+@code {
+    [CascadingParameter] private Views.Controls.PlayerPreview Preview { get; set; } = null!;
+}
 
 @if (ViewModel != null)
 {
 
-    <div class="dps-style2-root">
+    <div class="dps-style2-root" style="@ViewModel.OpacityStyle">
 
         <!-- ============================================================
          HEADER — neutral black/gray glass panel
@@ -40,7 +42,7 @@
             @if (ViewModel.HasActiveTarget)
             {
                 <div class="s2-hp-bar-track">
-                    <div class="s2-hp-bar-fill" style="width:@($"{ViewModel.ClampPercent(ViewModel.ActiveTargetHpPercentage).ToString("0.##", CultureInfo.InvariantCulture)}%")">
+                    <div class="s2-hp-bar-fill" style="@ViewModel.GetBarTransform(ViewModel.ActiveTargetHpPercentage)">
                         <div class="s2-hp-bar-shine"></div>
                     </div>
                 </div>
@@ -66,8 +68,10 @@
         <div class="s2-players-list">
             @foreach (var player in ViewModel.Players)
             {
-                <div class="s2-row-scale-wrap" style="@ViewModel.GetRowScaleStyle()">
-                    <div class="s2-row-wrap" @onclick="() => ViewModel.OpenPlayerDetails(player)">
+                <div @key="player.PlayerId" class="s2-row-scale-wrap" style="@ViewModel.GetRowScaleStyle()">
+                    <div class="s2-row-wrap" @onmouseenter="() => Preview.BeginHover(player, ViewModel)"
+                         @onmouseleave="Preview.HidePreview" @onmousedown="Preview.HidePreview"
+                         @onclick="() => ViewModel.OpenPlayerDetails(player)">
                         <div class="s2-row-root">
                             <div class="s2-row-fill @ViewModel.GetIsUserClass(player) @ViewModel.GetPlayerRowClass(player)"
                                  style="@ViewModel.GetPlayerProgressStyle(player)"></div>
@@ -87,7 +91,7 @@
 
                                 <div class="s2-info-col">
                                     <div class="s2-name-line">
-                                        <span class="s2-player-name" title="@player.PlayerNameDisplay" style="@ViewModel.GetCurrentPlayerNameStyle(player)">@player.PlayerNameDisplay</span>
+                                        <span class="s2-player-name" style="@ViewModel.GetCurrentPlayerNameStyle(player)">@player.PlayerNameDisplay</span>
                                     </div>
                                     <div class="s2-sub-line">
                                         <span class="s2-crit-label">CRIT </span>

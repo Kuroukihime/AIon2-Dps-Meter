@@ -1,0 +1,83 @@
+<div class="scroll skills">
+    <div class="skill labels">
+        <span>Skill</span><span>Spec</span><span>Hits</span><span>Casts</span><span class="accent" title="Mean time between cast starts">Interval</span>
+        <span class="crit">Crit</span><span class="angle">Back</span><span class="angle">Front</span><span class="perfect">Perf</span><span class="smite">Double</span><span class="parry">Parry</span>
+        <span>Avg</span><span>Min</span><span>Max</span><span class="accent" title="Multihit rate">MH</span><span class="damage">Damage · Share</span>
+    </div>
+    @foreach (var parent in Model.Skills)
+    {
+        <div @key="parent.SkillId">
+            @Row(parent, false)
+            @if (parent.HasSummonChildren && parent.IsExpanded)
+            {
+                @foreach (var child in parent.SummonChildren)
+                {
+                    @Row(child, true)
+                }
+            }
+        </div>
+    }
+    @if (Model.Skills.Count == 0) { <p>No skills recorded.</p> }
+</div>
+@if (Model.Buffs.Count > 0)
+{
+    <div class="buffs">
+        <b>Buffs · @Model.Buffs.Count</b>
+        @foreach (var buff in Model.Buffs)
+        {
+            <span title="@buff.TooltipText">
+                <DetailIcon Src="@buff.BuffIcon" Alt="@buff.BuffName" />
+                @buff.ApplicationCountText
+            </span>
+        }
+    </div>
+}
+
+@code {
+    [Parameter, EditorRequired] public PlayerDetailsViewModel Model { get; set; } = null!;
+    private long? expanded;
+
+    private void Toggle(SkillStatsViewModel skill)
+    {
+        if (skill.HasSummonChildren)
+        {
+            Model.ToggleSkillExpansionCommand.Execute(skill);
+            expanded = null;
+        }
+        else expanded = expanded == skill.SkillId ? null : skill.SkillId;
+    }
+
+    private RenderFragment Row(SkillStatsViewModel s, bool child) => @<div @key="(s.SkillId, child)">
+        @{
+            var group = s.HasSummonChildren;
+            var open = group ? s.IsExpanded : expanded == s.SkillId;
+        }
+        <button class="skill @(child ? "child" : "") @(open ? "open" : "")" aria-expanded="@open"
+                style="--pct:@(Math.Clamp(s.DamagePercentage, 0, 100).ToString(CultureInfo.InvariantCulture))%"
+                @onclick="() => Toggle(s)">
+            <span class="name">
+                <b>@(open ? "▾" : "▸")</b>
+                <DetailIcon Src="@s.SkillIcon" />
+                <span>@s.SkillName</span>
+                @if (group) { <small>+@s.SummonChildren.Count</small> }
+            </span>
+            <span class="spec">
+                @foreach (var enabled in s.SpecializationFlags) { <i class="@(enabled ? "on" : "")"></i> }
+            </span>
+            <span>@s.HitCount</span><span>@(group ? "—" : s.CastCountFormatted)</span>
+            <span class="accent">@(group ? "—" : s.AverageCastIntervalFormatted)</span>
+            <span class="crit">@s.CriticalRateFormatted</span><span class="angle">@s.BackAttackRateFormatted</span>
+            <span class="angle">@s.FrontAttackRateFormatted</span><span class="perfect">@s.PerfectRateFormatted</span>
+            <span class="smite">@s.DoubleDamageRateFormatted</span><span class="parry">@s.ParryRateFormatted</span>
+            <span>@s.AverageDamageFormatted</span><span>@DamageFormatter.Format(s.MinHit)</span>
+            <span>@DamageFormatter.Format(s.MaxHit)</span><span class="accent">@s.MultihitRateFormatted</span>
+            <span class="share">
+                <b class="damage">@s.TotalDamageFormatted</b> (@s.DamagePercentageFormatted)
+            </span>
+        </button>
+        @if (!group && open)
+        {
+            <SkillOverview Skill="s" Model="Model" />
+        }
+    </div>;
+}

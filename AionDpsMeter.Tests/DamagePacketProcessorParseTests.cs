@@ -82,12 +82,20 @@ public sealed class DamagePacketProcessorParseTests
         }
     }
 
-    [Fact]
-    public void Parse_PreservesSkillActionUid()
+    [Theory]
+    [InlineData("D509", 1237, 0)]
+    [InlineData("904E", 10000, 0)]
+    [InlineData("DF6E", 14175, 41.75)]
+    public void Parse_PreservesSkillActionUidAndConvertsAttackSpeed(string speedBytes, int raw, double expected)
     {
-        var packet = Convert.FromHexString("200438F0540400F179E63B0501B4020B0C0B6601000000DF6EFC1A0100");
+        var packet = Convert.FromHexString($"200438F0540400F179D0FFA700B4020B0C0B6601000000{speedBytes}FC1A0100");
         var parsed = ParseMethod.Invoke(CreateProcessor(), [packet]);
-        Assert.Equal((byte)0xB4, Assert.IsType<DamagePacketData>(GetData(parsed!)).SkillActionUid);
+        var data = Assert.IsType<DamagePacketData>(GetData(parsed!));
+        Assert.Equal((byte)0xB4, data.SkillActionUid);
+        Assert.Equal(raw, data.AttackSpeed);
+        var build = typeof(DamagePacketProcessor).GetMethod("BuildPlayerDamage", BindingFlags.NonPublic | BindingFlags.Instance)!;
+        var hit = Assert.IsType<AionDpsMeter.Core.Models.PlayerDamage>(build.Invoke(CreateProcessor(), [data]));
+        Assert.Equal(expected, hit.AttackSpeed);
     }
 
     private static DamagePacketProcessor CreateProcessor()

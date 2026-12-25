@@ -112,7 +112,7 @@ namespace AionDpsMeter.Services.Services.Session
             var casts = hits.Where(h => !h.IsDot && h.Skill is not null)
                 .GroupBy(h => (long)h.Skill.Id)
                 .Where(g => g.All(h => h.SkillActionUid.HasValue))
-                .ToDictionary(g => g.Key, g => GetCastStarts(g.OrderBy(h => h.DateTime)).ToArray());
+                .ToDictionary(g => g.Key, g => GetCastStarts(g.OrderBy(h => h.DateTime)).Select(h => h.DateTime).ToArray());
 
             foreach (var skill in skills)
             {
@@ -122,13 +122,13 @@ namespace AionDpsMeter.Services.Services.Session
             }
         }
 
-        private static IEnumerable<DateTime> GetCastStarts(IEnumerable<PlayerDamage> skillHits)
+        internal static IEnumerable<PlayerDamage> GetCastStarts(IEnumerable<PlayerDamage> skillHits)
         {
             byte? previousUid = null;
             foreach (var hit in skillHits)
             {
                 if (hit.SkillActionUid != previousUid)
-                    yield return hit.DateTime;
+                    yield return hit;
                 previousUid = hit.SkillActionUid;
             }
         }

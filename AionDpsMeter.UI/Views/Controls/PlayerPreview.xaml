@@ -1,0 +1,8 @@
+<Popup x:Class="AionDpsMeter.UI.Views.Controls.PlayerPreview"
+       xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+       xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+       xmlns:blazor="clr-namespace:Microsoft.AspNetCore.Components.WebView.Wpf;assembly=Microsoft.AspNetCore.Components.WebView.Wpf"
+       Placement="Custom" AllowsTransparency="True" Focusable="False" IsHitTestVisible="False">
+    <blazor:BlazorWebView x:Name="WebView" HostPage="wwwroot/index.html" Width="514"
+                          Background="Transparent" Focusable="False" IsHitTestVisible="False" />
+</Popup>

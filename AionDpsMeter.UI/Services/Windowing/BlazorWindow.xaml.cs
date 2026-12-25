@@ -20,7 +20,7 @@ namespace AionDpsMeter.UI.Services.Windowing
     ///   };
     ///   windowManager.Open(WindowKey.Settings, win, isSingleton: true, owner: this);
     ///
-    /// Non-Blazor windows (PlayerDetails, StatEfficiencyCalculator,
+    /// Non-Blazor windows (StatEfficiencyCalculator,
     /// WhatsNew) don't use this at all — they stay their own hand-authored
     /// Window/XAML classes, built the same way you already build them.
     /// </summary>

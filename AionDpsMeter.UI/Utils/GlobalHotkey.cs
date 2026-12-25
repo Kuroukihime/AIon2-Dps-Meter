@@ -6,6 +6,7 @@ namespace AionDpsMeter.UI.Utils
 {
     public sealed class GlobalHotkey : IDisposable
     {
+        private const uint MOD_NOREPEAT = 0x4000;
         private const int WM_HOTKEY = 0x0312;
 
         [DllImport("user32.dll")]
@@ -34,8 +35,9 @@ namespace AionDpsMeter.UI.Utils
             _id = id;
             var helper = new WindowInteropHelper(_window);
             _source = HwndSource.FromHwnd(helper.Handle);
-            _source?.AddHook(WndProc);
-            _registered = RegisterHotKey(helper.Handle, _id, modifiers, vk);
+            if (_source is null) return;
+            _registered = RegisterHotKey(helper.Handle, _id, modifiers | MOD_NOREPEAT, vk);
+            if (_registered) _source.AddHook(WndProc);
         }
 
         public void Unregister()

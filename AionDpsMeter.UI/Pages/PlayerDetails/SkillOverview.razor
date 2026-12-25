@@ -1,0 +1,93 @@
+@using AionDpsMeter.Services.Services.Session
+
+<div class="overview">
+    @if (groups.Count > 0)
+    {
+        <div class="ruler">
+            <span class="dps">@Skill.DpsFormatted DPS</span>
+            <span>0s</span>
+            <div>
+                @for (int i = 0; i < groups.Count; i++)
+                {
+                    var index = i;
+                    var group = groups[i];
+                    var elapsed = (group.Start - start).TotalSeconds;
+                    var label = group.Cast is int n ? $"Cast {n}" : group.Hits[0].Damage.IsDot ? "DoT" : "Hit";
+                    <button class="@(group.Cast.HasValue ? "use" : "tick")" tabindex="-1"
+                            title="@($"{label} · {elapsed:F3}s · {group.Hits.Sum(h => h.Damage.Damage):N0} damage")"
+                            style="@FormattableString.Invariant($"left:{100 * elapsed / duration}%")"
+                            @onclick="() => Jump(index)"></button>
+                }
+            </div>
+            <span>@duration.ToString("0.##")s</span>
+        </div>
+    }
+    <div class="hit labels">
+        <span>Elapsed</span><span>Damage</span><span>Atk speed</span><span>Flags</span><span>Active buffs</span>
+    </div>
+    <div class="timeline" tabindex="0">
+        @for (int i = 0; i < groups.Count; i++)
+        {
+            var index = i;
+            var group = groups[i];
+            <section @ref="sections[index]" tabindex="-1">
+                @if (group.Cast is int number)
+                {
+                    <div class="cast">
+                        <b>Cast @number</b>
+                        @if (group.Interval is TimeSpan gap) { <span title="Time since previous cast">+@gap.TotalMilliseconds.ToString("N0") ms</span> }
+                        @if (group.Hits.Count > 1)
+                        {
+                            <span>@group.Hits.Count hits · <b>@group.Hits.Sum(h => h.Damage.Damage).ToString("N0") total</b></span>
+                        }
+                    </div>
+                }
+                @foreach (var item in group.Hits)
+                {
+                    var hit = item.Damage;
+                    <div class="hit">
+                        <span title="@hit.DateTime.ToString("HH:mm:ss.fff")">@((hit.DateTime - start).TotalSeconds.ToString("F3"))s</span>
+                        <b class="amount" style="--pct:@((100d * hit.Damage / Math.Max(1, Skill.MaxHit)).ToString(CultureInfo.InvariantCulture))%">@hit.Damage.ToString("N0")</b>
+                        <span>@(hit.AttackSpeed is double speed ? $"{speed:0.###}%" : "—")</span>
+                        <HitFlags Hit="hit" />
+                        <ActiveBuffs Buffs="item.Buffs" HitTime="hit.DateTime" />
+                    </div>
+                }
+            </section>
+        }
+        @if (groups.Count == 0) { <p>No hit details recorded for this skill.</p> }
+    </div>
+</div>
+
+@code {
+    [Parameter, EditorRequired] public SkillStatsViewModel Skill { get; set; } = null!;
+    [Parameter, EditorRequired] public PlayerDetailsViewModel Model { get; set; } = null!;
+    private List<TimelineGroup> groups = [];
+    private DateTime start;
+    private double duration;
+    private ElementReference[] sections = [];
+    private bool changed;
+
+    private async Task Jump(int index)
+    {
+        if (index < sections.Length) await sections[index].FocusAsync();
+    }
+
+    protected override bool ShouldRender() => changed;
+    private IReadOnlyList<PlayerDamage>? hits;
+    private IReadOnlyList<BuffEvent>? buffs;
+    private long skillId;
+
+    protected override void OnParametersSet()
+    {
+        changed = hits != Model.Hits || buffs != Model.BuffEvents || skillId != Skill.SkillId;
+        if (!changed) return;
+        hits = Model.Hits;
+        buffs = Model.BuffEvents;
+        skillId = Skill.SkillId;
+        start = hits.Count == 0 ? default : hits.Min(h => h.DateTime);
+        duration = hits.Count == 0 ? 0 : Math.Max(0.001, (hits.Max(h => h.DateTime) - start).TotalSeconds);
+        groups = SkillTimeline.Build(skillId, hits, buffs);
+        Array.Resize(ref sections, groups.Count);
+    }
+}

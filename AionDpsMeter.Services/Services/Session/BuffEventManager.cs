@@ -29,7 +29,7 @@ namespace AionDpsMeter.Services.Services.Session
                 if (e.EntityId != entityId) continue;
 
                 var buffEnd = e.AppliedAt.AddMilliseconds(e.DurationMs);
-                if (e.AppliedAt < to && buffEnd > from)
+                if (e.AppliedAt <= to && buffEnd > from)
                     result.Add(e);
             }
             return result;

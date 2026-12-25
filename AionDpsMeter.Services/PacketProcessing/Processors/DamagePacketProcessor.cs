@@ -74,6 +74,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                 SkillActionUid = data.SkillActionUid,
                 CharacterClass = characterClass!,
                 Damage = data.Damage,
+                AttackSpeed = Math.Max(0, (data.AttackSpeed - 10_000d) / 1_00d),
                 IsCritical = data.IsCritical,
                 IsBackAttack = data.IsBackAttack,
                 IsPerfect = data.IsPerfect,
@@ -113,7 +114,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
             }
             var damageType = reader.ReadU8();
             var specialFlags = ReadSpecialBytesBlock(reader, mask);
-            var unknownVarInt = reader.ReadVarInt();
+            var rawAttackSpeed = reader.ReadVarInt();
 
             uint damage = 0;
             if ((mask & 0x04) != 0) damage = reader.ReadVarInt();
@@ -145,7 +146,7 @@ namespace AionDpsMeter.Services.PacketProcessing.Processors
                 IsParry = specialFlags.IsParry,
                 IsPerfect = specialFlags.IsPerfect,
                 IsDoubleDamage = specialFlags.IsDoubleDamage,
-                UnknownVarInt = (int)unknownVarInt,
+                AttackSpeed = (int)rawAttackSpeed,
                 MultihitCount = extraHitsCount,
                 MultihitDamageArray = multihitDamageList.ToArray()
             };

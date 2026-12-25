@@ -181,6 +181,17 @@ namespace AionDpsMeter.Services.Services.Session
             return totalDamage / combatDuration.TotalSeconds;
         }
 
+        public (IReadOnlyList<PlayerDamage> Hits, IReadOnlyList<BuffEvent> Buffs) GetPlayerEvents(long playerId)
+        {
+            lock (lockObject)
+            {
+                var session = GetActiveTargetSession();
+                if (session is null) return ([], []);
+                return (session.GetCombatLog(playerId),
+                    session.GetBuffEvents(playerId, session.SessionStart, session.LastHitTime));
+            }
+        }
+
         public IReadOnlyList<PlayerDamage> GetPlayerCombatLog(long playerId)
         {
             lock (lockObject)

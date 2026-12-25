@@ -169,13 +169,19 @@
     overflow: hidden;
 }
 
+.s2-hp-bar-fill,
+.s2-row-fill {
+    width: 100%;
+    transform-origin: left center;
+    transition: transform 100ms linear;
+}
+
 .s2-hp-bar-fill {
     position: relative;
     height: 100%;
     border-radius: 2px;
     background: linear-gradient(90deg, #7a2320 0%, #e0524a 60%, #ff6f63 100%);
     box-shadow: 0 0 10px rgba(224, 82, 74, 0.6);
-    transition: width 0.15s linear;
 }
 
 .s2-hp-bar-shine {
@@ -279,6 +285,10 @@
     box-sizing: border-box;
 }
 
+.s2-row-wrap:hover .s2-row-root {
+    border-color: rgba(142, 179, 255, 0.6);
+}
+
 /* ---- damage fill ---- */
 
 .s2-row-fill {
@@ -288,7 +298,6 @@
     bottom: 0;
     z-index: 1;
     opacity: 0.55;
-    transition: width 0.12s linear;
 }
 
     .s2-row-fill.is-me-border {

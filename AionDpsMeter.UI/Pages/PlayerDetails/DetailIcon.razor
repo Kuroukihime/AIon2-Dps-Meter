@@ -1,0 +1,16 @@
+@if (string.IsNullOrWhiteSpace(Src) || Src == failedSource)
+{
+    <img src="/images/detail-fallback.svg" alt="@Alt" draggable="false" />
+}
+else
+{
+    var source = Src;
+    <img @key="source" src="@source" alt="@Alt" draggable="false" loading="lazy"
+         @onerror="() => failedSource = source" />
+}
+
+@code {
+    [Parameter] public string? Src { get; set; }
+    [Parameter] public string Alt { get; set; } = "";
+    private string? failedSource;
+}
