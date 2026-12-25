@@ -1,0 +1,55 @@
+@implements IDisposable
+
+<div class="details">
+    <header @onmousedown="Drag">
+        <DetailIcon Src="@($"/images/classes/{Model.ClassId}.png")" />
+        <strong>@(Model.IsNicknameHidden ? Model.ClassNameDisplay : Model.PlayerNameDisplay)</strong>
+        @if (!string.IsNullOrEmpty(Model.CombatPower)) { <span>@Model.CombatPower CP</span> }
+        <div class="summary">
+            <span>Total <b class="damage">@Model.TotalDamageDisplay</b></span>
+            <span>Crit <b class="crit">@Model.CriticalRateDisplay</b></span>
+            <span>Back <b class="angle">@Model.BackAttackRateDisplay</b></span>
+            <span>Front <b class="angle">@Model.FrontAttackRateDisplay</b></span>
+            <span>Perf <b class="perfect">@Model.PerfectRateDisplay</b></span>
+            <span>Double <b class="smite">@Model.DoubleDamageRateDisplay</b></span>
+            <span>Parry <b class="parry">@Model.ParryRateDisplay</b></span>
+            <span>Hits <b>@Model.TotalHits</b></span>
+            <span>DPS <b class="dps">@Model.DpsDisplay</b></span>
+            <span>Time <b>@Model.CombatDurationDisplay</b></span>
+            <span>Share <b class="accent">@Model.DamageContributionDisplay</b></span>
+        </div>
+        <button aria-label="Close" @onmousedown:stopPropagation @onclick="Close">×</button>
+    </header>
+    <nav>
+        @foreach (var tab in Enum.GetValues<Tab>())
+        {
+            <button class="@(active == tab ? "selected" : "")" @onclick="() => active = tab">@(tab == Tab.Log ? "Skill log" : tab.ToString())</button>
+        }
+        <span class="target">@(Model.IsSnapshot ? "History" : "Live") · @Model.ActiveTargetName @Model.ActiveTargetHpTotalDisplay</span>
+    </nav>
+    @switch (active)
+    {
+        case Tab.Skills: <SkillTable Model="Model" /> break;
+        case Tab.Log: <SkillLog Model="Model" /> break;
+        case Tab.Graph: <DamageGraph Model="Model" /> break;
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public PlayerDetailsWindow Host { get; set; } = null!;
+    private PlayerDetailsViewModel Model => (PlayerDetailsViewModel)Host.DataContext;
+    private enum Tab { Skills, Log, Graph }
+    private Tab active;
+
+    protected override void OnInitialized() => Model.Updated += Refresh;
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Model.Updated -= Refresh;
+
+    private void Close() => Host.Dispatcher.BeginInvoke(Host.Close);
+
+    private void Drag(MouseEventArgs e)
+    {
+        if (e.Button == 0 && System.Windows.Input.Mouse.LeftButton == System.Windows.Input.MouseButtonState.Pressed)
+            Host.DragMove();
+    }
+}

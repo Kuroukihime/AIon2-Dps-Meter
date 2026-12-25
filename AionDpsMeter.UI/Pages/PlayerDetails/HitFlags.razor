@@ -1,0 +1,13 @@
+<span class="flags">
+    @if (Hit.IsDot) { <i>DoT</i> }
+    @if (Hit.IsCritical) { <i class="gold crit">CRIT</i> }
+    @if (Hit.IsDoubleDamage) { <i class="mint smite">×2</i> }
+    @if (Hit.IsBackAttack) { <i class="angle">BACK</i> }
+    @if (Hit.IsFrontAttack) { <i class="angle">FRONT</i> }
+    @if (Hit.IsPerfect) { <i class="perfect">PERFECT</i> }
+    @if (Hit.IsParry) { <i class="parry">PARRY</i> }
+</span>
+
+@code {
+    [Parameter, EditorRequired] public PlayerDamage Hit { get; set; } = null!;
+}

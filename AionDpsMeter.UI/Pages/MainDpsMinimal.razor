@@ -1,4 +1,7 @@
 @using System.Globalization
+@code {
+    [CascadingParameter] private Views.Controls.PlayerPreview Preview { get; set; } = null!;
+}
 @if (ViewModel != null)
 {
 
@@ -49,7 +52,10 @@
         <div class="players-list">
             @foreach (var player in ViewModel.Players)
             {
-                <div class="player-module @ViewModel.GetIsUserClass(player)" @onclick="() => ViewModel.OpenPlayerDetails(player)">
+                <div @key="player" class="player-module @ViewModel.GetIsUserClass(player)"
+                     @onmouseenter="() => Preview.BeginHover(player, ViewModel)"
+                     @onmouseleave="Preview.HidePreview" @onmousedown="Preview.HidePreview"
+                     @onclick="() => ViewModel.OpenPlayerDetails(player)">
                     <div class="progress-bar @ViewModel.GetPlayerRowClass(player)" style="@ViewModel.GetPlayerProgressStyle(player)"></div>
                     <div class="player-data">
                         <div class="icon-wrap">

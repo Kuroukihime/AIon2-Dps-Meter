@@ -1,0 +1,64 @@
+@using System.Globalization
+@using AionDpsMeter.UI.Views.Controls
+@implements IDisposable
+
+@if (Host.Model is { } player)
+{
+    <section class="preview">
+        <header>
+            @if (player.Icon is { } icon)
+            {
+                <img src="@icon" alt="" />
+            }
+            <strong>@player.Name</strong>
+    @*         <span class="class-name">@player.Class</span> *@
+            <span class="power">@player.Power</span>
+            <b class="dps">@player.Dps DPS</b>
+        </header>
+        <div class="summary">
+            <span>Total <b class="damage">@player.Damage</b></span>
+            <span>Share <b class="share">@player.Share</b></span>
+            <span class="hits">Hits <b>@player.HitCount</b></span>
+            <span>@player.Duration</span>
+        </div>
+        <div class="rates">
+            <span>Crit<b class="crit">@player.Crit</b></span>
+            <span>Back<b class="angle">@player.Back</b></span>
+            <span>Front<b class="angle">@player.Front</b></span>
+            <span>Perfect<b class="perfect">@player.Perfect</b></span>
+            <span>Double<b class="double">@player.DoubleRate</b></span>
+            <span>Parry<b class="parry">@player.Parry</b></span>
+        </div>
+        <div class="row labels">
+            <span>@player.SkillLabel</span><span>Hits</span><span>Casts</span><span>Crit</span>
+            <span>Double</span><span>Damage</span><span>Share</span>
+        </div>
+        @foreach (var skill in player.Skills)
+        {
+            <div class="row skill" @key="skill.SkillId"
+                 style="--pct:@(Math.Clamp(skill.DamagePercentage, 0, 100).ToString(CultureInfo.InvariantCulture))%">
+                <div class="name">
+                    @if (skill.HasSkillIcon)
+                    {
+                        <img src="@skill.SkillIcon" alt="" />
+                    }
+                    <span>@skill.SkillName</span>
+                </div>
+                <span>@skill.HitCount</span>
+                <span>@(skill.HasSummonChildren ? "—" : skill.CastCountFormatted)</span>
+                <span class="crit">@skill.CriticalRateFormatted</span>
+                <span class="double">@skill.DoubleDamageRateFormatted</span>
+                <span class="damage">@skill.TotalDamageFormatted</span>
+                <span>@skill.DamagePercentageFormatted</span>
+            </div>
+        }
+    </section>
+}
+
+@code {
+    [Parameter, EditorRequired] public PlayerPreview Host { get; set; } = null!;
+
+    protected override void OnInitialized() => Host.Updated += Refresh;
+    private void Refresh() => _ = InvokeAsync(StateHasChanged);
+    public void Dispose() => Host.Updated -= Refresh;
+}

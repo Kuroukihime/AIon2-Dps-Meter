@@ -1,0 +1,253 @@
+.details {
+    --bg: #0A0C10;
+    --panel: #12151B;
+    --raised: #171B22;
+    --line: #23272F;
+    --muted: #9daac0;
+    --blue: #8eb3ff;
+    --mint: #65e2c2;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    box-sizing: border-box;
+    background: var(--bg);
+    color: #eef3fc;
+    color-scheme: dark;
+    border: 1px solid #2e333d;
+    border-radius: 12px;
+    overflow: hidden;
+    user-select: none;
+    font: 12px 'JetBrains Mono', Consolas, monospace;
+    font-variant-numeric: tabular-nums;
+}
+.details ::deep * {
+    box-sizing: border-box;
+    scrollbar-width: thin;
+    scrollbar-color: #394459 transparent;
+}
+.details ::deep :is(button, select) {
+    font: inherit;
+    color: inherit;
+    background: transparent;
+    border: 0;
+    cursor: pointer;
+}
+.details ::deep button:hover { background-color: #1d2735; }
+.details ::deep :focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
+.details ::deep img { width: 23px; height: 23px; border-radius: 4px; }
+.details ::deep b { color: #eef3fc; }
+.details ::deep .blue { color: var(--blue); }
+.details ::deep .gold { color: #ffcd80; }
+.details ::deep .mint { color: var(--mint); }
+.details ::deep p { text-align: center; padding: 32px; color: var(--muted); }
+.details ::deep :is(header, nav, .summary, .filters, .buffs, .cast) {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 10px 16px;
+    color: var(--muted);
+    border-bottom: 1px solid var(--line);
+}
+header { background: var(--panel); cursor: move; }
+.details header { gap: 9px; padding: 6px 12px; font-size: 11px; }
+header strong { font-size: 13px; color: white; }
+.target { margin-left: auto; color: var(--blue); }
+header > :is(strong,span) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.details header button { font-size: 21px; width: 30px; border-radius: 5px; }
+.details .summary {
+    flex: 1;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    gap: 5px 10px;
+    font-size: 11px;
+    padding: 3px 6px;
+    border: 0;
+}
+.summary span { white-space: nowrap; }
+.summary b { font-size: 11px; }
+.details header button { flex-shrink: 0; color: #ffbaba; }
+.details header button:hover { background: #962e36; color: white; }
+.details nav { padding: 0 16px; gap: 3px; }
+nav span { margin-left: auto; }
+.details nav button { padding: 7px 16px; border-bottom: 2px solid transparent; }
+.details nav .selected { color: var(--blue); border-color: var(--blue); background: #131d2b; }
+.details ::deep .scroll { flex: 1; min-height: 0; overflow: auto; }
+.details ::deep :is(.skill, .log, .hit) {
+    display: grid;
+    align-items: center;
+    gap: 6px;
+    width: 100%;
+    padding: 6px 12px;
+    border-bottom: 1px solid var(--line);
+}
+.details ::deep .skill {
+    min-width: 1080px;
+    grid-template-columns: minmax(176px, 1fr) 44px 38px 40px 72px repeat(6, 44px) repeat(3, 65px) 42px 145px;
+    font-size: 11px;
+    text-align: right;
+}
+.details ::deep .skill > :first-child { text-align: left; }
+/* Match the Player Details brushes in App.xaml. */
+.details ::deep :is(.summary, .skills) .crit { color: #ff7043; }
+.details ::deep :is(.summary, .skills) .angle { color: #79c0ff; }
+.details ::deep :is(.summary, .skills) .perfect { color: #d2a8ff; }
+.details ::deep :is(.summary, .skills) .smite { color: #ffa657; }
+.details ::deep :is(.summary, .skills) .parry { color: #ff6b6b; }
+.details ::deep :is(.summary, .skills) .dps { color: #7ee787; }
+.details ::deep :is(.summary, .skills) .damage { color: #3dc9b0; }
+.details ::deep :is(.summary, .skills) .accent { color: #58a6ff; }
+.details ::deep .buffs b { color: #e0b0ff; }
+.details ::deep button.skill {
+    background-image: linear-gradient(90deg, #3dc9b025 var(--pct), transparent var(--pct));
+}
+.details ::deep .share { color: var(--muted); }
+.details ::deep .skill.open {
+    background-color: #111d29;
+    border-bottom-color: transparent;
+}
+.details ::deep .skill.open .name { color: white; font-weight: bold; }
+.details ::deep .skill.open .name b { color: var(--mint); }
+.details ::deep .skill.open, .details ::deep .overview { box-shadow: inset 3px 0 var(--mint); }
+.details ::deep .child .name { padding-left: 15px; color: var(--mint); }
+.details ::deep .name { display: flex; align-items: center; gap: 6px; min-width: 0; }
+.details ::deep :is(.name span, .log > span, .track > span) { overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+.details ::deep .spec { display: flex; gap: 2px; justify-content: center; }
+.details ::deep .spec i { width: 6px; height: 10px; background: #303947; border-radius: 2px; }
+.details ::deep .spec .on { background: var(--blue); }
+.details ::deep .amount {
+    padding: 5px;
+    color: var(--mint);
+    background: linear-gradient(90deg, #29635d80 var(--pct), #152327 var(--pct));
+    border-radius: 3px;
+}
+.details ::deep .labels {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    color: var(--muted);
+    background: var(--panel);
+    padding-block: 9px;
+}
+.details ::deep .buffs { overflow: auto; max-height: 86px; flex-wrap: wrap; gap: 7px; background: var(--panel); }
+.details ::deep :is(.buffs span, .effects span) { display: inline-flex; align-items: center; gap: 4px; }
+/* The open row and timeline share one continuous accent and surface. */
+.details ::deep .overview {
+    min-width: 1080px;
+    background: #111d29;
+    padding-left: 22px;
+    display: flex;
+    flex-direction: column;
+    max-height: 58vh;
+}
+.details ::deep .overview .labels { background: transparent; padding-block: 5px; }
+.details ::deep .ruler {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 5px 15px;
+    color: var(--muted);
+    font-size: 11px;
+}
+.details ::deep .ruler div {
+    position: relative;
+    flex: 1;
+    height: 20px;
+    background: linear-gradient(transparent 48%, #425675 48% 54%, transparent 54%);
+}
+.details ::deep .ruler button {
+    position: absolute;
+    bottom: 1px;
+    width: 4px;
+    height: 18px;
+    padding: 0;
+    transform: translateX(-50%);
+    border-radius: 2px;
+    background: var(--blue);
+}
+.details ::deep .ruler .tick { height: 10px; background: var(--mint); }
+.details ::deep .ruler button:hover { background: white; z-index: 1; }
+.details ::deep .timeline section:focus { outline: 1px solid var(--blue); outline-offset: -1px; }
+.details ::deep .timeline { overflow: auto; background: var(--bg); }
+.details ::deep .hit { grid-template-columns: 90px 108px 80px 190px 1fr; gap: 12px; }
+
+.details ::deep .cast { padding-block: 4px; font-size: 11px; background: #16202f; }
+.details ::deep .cast b:first-child { color: var(--blue); }
+.details ::deep .amount { text-align: right; }
+.details ::deep :is(.flags, .effects) { display: flex; flex-wrap: wrap; gap: 4px; }
+.details ::deep :is(.flags i, .effects span) { background: #202936; padding: 2px 5px; border-radius: 4px; }
+.details ::deep .flags i { font-style: normal; font-size: 10px; }
+.details ::deep .effects span { color: #c3d6ec; font-size: 11px; }
+.details ::deep .effects img { width: 22px; height: 22px; }
+.details ::deep .effects span:has(img) { background: transparent; padding: 0; }
+.details ::deep .picker { position: relative; width: 260px; }
+.details ::deep .picker summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 5px 9px;
+    cursor: pointer;
+    background: var(--raised);
+    border-radius: 5px;
+    border: 1px solid #354256;
+    min-height: 35px;
+}
+.details ::deep .picker summary::after { content: '▾'; }
+.details ::deep .picker .dismiss { position: fixed; inset: 0; z-index: 3; background: transparent; }
+.details ::deep .choices {
+    position: absolute;
+    top: calc(100% + 4px);
+    z-index: 4;
+    width: 100%;
+    max-height: 50vh;
+    overflow: auto;
+    border: 1px solid #354256;
+    border-radius: 5px;
+    background: var(--panel);
+    box-shadow: 0 6px 18px #0008;
+}
+.details ::deep .choices button { width: 100%; padding: 5px 9px; }
+.details ::deep .choices .current { background: #22354c; color: var(--blue); }
+.details ::deep .filters label { cursor: pointer; }
+.details ::deep :is(.log, .log-cast) {
+    min-width: 1100px;
+    height: 38px;
+}
+.details ::deep .log { grid-template-columns: 104px 1.6fr 1fr 115px 104px 80px 195px 2fr; }
+.details ::deep .log .effects { flex-wrap: nowrap; overflow-x: auto; min-width: 0; }
+.details ::deep .log .effects::-webkit-scrollbar { height: 3px; }
+.details ::deep :is(.log,.hit):not(.labels):hover { background-color: #17212d; }
+.details ::deep .graph { --gutter: 230px; padding: 0 32px 24px 16px; }
+.details ::deep .chartHead {
+    display: flex;
+    gap: 28px;
+    align-items: center;
+    height: 46px;
+    margin-bottom: 10px;
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    background: var(--bg);
+}
+.details ::deep .chartHead strong { width: 85px; }
+.details ::deep .chartHead span::before { content: ''; display: inline-block; width: 24px; border-top: 2px solid; margin: 0 8px 4px 0; }
+.details ::deep .chartHead .blue::before { border-top-style: dashed; }
+.details ::deep .plot {
+    display: flex;
+    margin-left: var(--gutter);
+    height: 33vh;
+    position: relative;
+}
+.details ::deep .gridline { position: absolute; width: 100%; border-top: 1px solid #2b3340; pointer-events: none; }
+.details ::deep .gridline span { position: absolute; right: calc(100% + 12px); transform: translateY(-50%); color: var(--muted); }
+.details ::deep .plot svg { width: 100%; height: 100%; position: absolute; pointer-events: none; }
+.details ::deep polyline { fill: none; stroke-width: 2; vector-effect: non-scaling-stroke; }
+.details ::deep .bucket { flex-basis: 0; }
+.details ::deep .cursor { position: absolute; inset-block: 0; border-left: 1px solid #eef3fc99; pointer-events: none; }
+.details ::deep .cursor i { position: absolute; transform: translate(-55%,50%); border-radius: 50%; width: 9px; height: 9px; background: currentColor; border: 1px solid var(--bg); }
+.details ::deep .axis { position: relative; margin: 8px 0 0 var(--gutter); height: 24px; color: var(--muted); }
+.details ::deep .axis span { position: absolute; transform: translateX(-50%); }
+.details ::deep .track { display: grid; grid-template-columns: 160px 50px 1fr; gap: 10px; align-items: center; padding: 4px 0; }
+.details ::deep .track > span:nth-child(2) { color: var(--muted); text-align: right; }
+.details ::deep .track > div { position: relative; height: 13px; background: var(--raised); }
+.details ::deep .track i { position: absolute; height: 100%; min-width: 2px; border-radius: 3px; background: #4874a4; }
+.details ::deep .track i:hover, .details ::deep .track .active { background: var(--mint); }

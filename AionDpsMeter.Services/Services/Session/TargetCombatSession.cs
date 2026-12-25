@@ -1,4 +1,4 @@
-﻿using AionDpsMeter.Core.Models;
+using AionDpsMeter.Core.Models;
 using AionDpsMeter.Services.Models;
 using AionDpsMeter.Services.Services.Entity;
 using AionDpsMeter.Services.Services.Settings;
@@ -205,6 +205,7 @@ namespace AionDpsMeter.Services.Services.Session
                     TargetEntity   = hit.TargetEntity,
                     Skill          = hit.Skill,
                     SkillActionUid = hit.SkillActionUid,
+                    AttackSpeed    = hit.AttackSpeed,
                     CharacterClass = hit.CharacterClass,
                     Damage         = hit.Damage,
                     IsCritical     = hit.IsCritical,

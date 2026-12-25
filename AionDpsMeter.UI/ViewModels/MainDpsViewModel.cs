@@ -302,6 +302,13 @@ namespace AionDpsMeter.UI.ViewModels
         public void Minimize() => windowManager.Minimize(WindowKey.Main);
         public void Close() => windowManager.CloseApplication();
         public void DismissUpdate() { UpdateAvailable = false; onStateChanged.Invoke(); }
+        internal PlayerPreviewViewModel? GetPlayerPreview(PlayerRenderState player)
+        {
+            var stats = sessionManager.PlayerStats.FirstOrDefault(p => p.PlayerId == player.PlayerId);
+            return stats == null ? null : new PlayerPreviewViewModel(player, stats,
+                GetCombatScoreDisplay(player), sessionManager.GetPlayerSkillStats(player.PlayerId));
+        }
+
         public void OpenPlayerDetails(PlayerRenderState player) => windowHelper.OpenPlayerDetails(player);
 
         public void Dispose()

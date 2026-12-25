@@ -54,13 +54,18 @@ namespace AionDpsMeter.UI.Views
 
         private void InitializeStyle2WebView()
         {
+            var preview = new Controls.PlayerPreview(App.AppHost.Services) { PlacementTarget = MainBorder };
+            StateChanged += (_, _) => preview.HidePreview();
+            IsVisibleChanged += (_, _) => preview.HidePreview();
+            Closed += async (_, _) => await preview.DisposeAsync();
             Style2WebView.WebView.DefaultBackgroundColor = System.Drawing.Color.Transparent;
             Style2WebView.Services = App.AppHost.Services;
             Style2WebView.RootComponents.Clear();
             Style2WebView.RootComponents.Add(new RootComponent
             {
                 Selector = "#app",
-                ComponentType = typeof(MainDpsPage)
+                ComponentType = typeof(MainDpsPage),
+                Parameters = new Dictionary<string, object?> { [nameof(MainDpsPage.Preview)] = preview }
             });
         }
 

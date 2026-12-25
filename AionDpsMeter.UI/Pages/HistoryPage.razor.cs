@@ -163,7 +163,7 @@ public partial class HistoryPage(CombatSessionManager sessions, IWindowManagerSe
 
     private void CloseDetails(Guid? sessionId = null)
     {
-        // Closing a window removes its entry synchronously.
+        // Closed removes the entry once the details WebView finishes disposing.
         foreach (var (window, id) in details.ToArray())
             if (sessionId == null || id == sessionId)
                 window.Close();

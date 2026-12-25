@@ -372,6 +372,10 @@
 }
 
 
+    .player-module:hover {
+        border-color: rgba(142, 179, 255, 0.6);
+    }
+
     .player-module.is-me-border {
         border-left: 2px solid #fff;
     }
