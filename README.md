@@ -26,11 +26,11 @@ A lightweight, **network-based** DPS meter and Stat Efficiency Calculator for **
 <table>
 <tr>
 <td width="50%"><img src="ReadmeAssets/MainWindow2.png?v=2" alt="Main Window"/></td>
-<td width="50%"><img src="ReadmeAssets/SkillDetails.png" alt="Player Details"/></td>
+<td width="50%"><img src="ReadmeAssets/SkillDetails2.png" alt="Player Details"/></td>
 </tr>
 <tr>
-<td width="50%"><img src="ReadmeAssets/DpsGraph.png" alt="DPS Graph"/></td>
-<td width="50%"><img src="ReadmeAssets/CombatLog.png?v=2" alt="Combat Log"/></td>
+<td width="50%"><img src="ReadmeAssets/DpsGraph2.png" alt="DPS Graph"/></td>
+<td width="50%"><img src="ReadmeAssets/CombatLog2.png?v=2" alt="Combat Log"/></td>
 </tr>
 <tr>
 <td width="50%"><img src="ReadmeAssets/CombatHistory2.png" alt="Combat History"/></td>
@@ -64,6 +64,24 @@ Simulate stat changes and see their exact damage impact **before** committing th
 
 **Q: Why are some summon skills registered as a separate unknown entity?**
  - This is a rare edge case. It happens when a summon is spawned outside your render range, meaning the meter missed the summoning event and could not link the summon's ID to the owning player.
+
+ ### Q: Why does the DPS meter feel laggy or update unevenly?
+
+Windows may be limiting the DPS meter's performance to save power, especially when the game is in focus. This can cause the overlay to refresh less smoothly.
+
+To disable Windows power throttling for the DPS meter:
+
+1. Open the **Start Menu** and search for **Command Prompt**.
+2. Right-click it and select **Run as administrator**.
+3. Enter the following command and press **Enter**:
+
+   powercfg /powerthrottling disable /path "C:\YourFolder\AionDpsMeter.UI.exe"
+
+4. Restart the DPS meter.
+
+> **Important:** Replace `C:\YourFolder\AionDpsMeter.UI.exe` with the actual path to your DPS meter executable. You can easily copy it by holding **Shift**, right-clicking `AionDpsMeter.UI.exe`, and selecting **Copy as path**.
+
+This change only affects the DPS meter and does not disable power saving for other applications.
 
 
 ---
