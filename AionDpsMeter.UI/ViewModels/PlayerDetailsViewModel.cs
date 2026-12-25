@@ -236,6 +236,7 @@ namespace AionDpsMeter.UI.ViewModels
             else if (BuffEvents.SequenceEqual(buffs))
                 return;
 
+            _logRows = null;
             BuffEvents = buffs;
             (GraphPoints, GraphBuffTimeline, GraphTotalDurationSec) = GraphDataCalculator.Compute(hits, buffs);
         }
@@ -377,6 +378,7 @@ namespace AionDpsMeter.UI.ViewModels
 
         private void ApplyCombatLogFilters()
         {
+            _logRows = null;
             FilteredCombatLog.Clear();
 
             foreach (var entry in CombatLog)
@@ -384,6 +386,38 @@ namespace AionDpsMeter.UI.ViewModels
                 if (MatchesCombatLogFilters(entry))
                     FilteredCombatLog.Add(entry);
             }
+        }
+
+        // Keep headers and hits the same height so the log can virtualize individual rows.
+        public sealed record LogRow(CombatLogEntryViewModel Entry, BuffEvent[] Buffs, int? Cast = null,
+            TimeSpan? Interval = null, int HitCount = 0, long Total = 0);
+
+        private List<LogRow>? _logRows;
+        public List<LogRow> LogRows => _logRows ??= BuildLogRows();
+
+        private List<LogRow> BuildLogRows()
+        {
+            var visible = FilteredCombatLog.ToDictionary(entry => entry.Hit);
+            // Group before filtering so a hidden cast still determines the next interval.
+            var groups = SkillTimeline.Build(Hits, BuffEvents);
+
+            List<LogRow> rows = [];
+            foreach (var group in groups)
+            {
+                var first = rows.Count;
+                long total = 0;
+                foreach (var item in group.Hits)
+                    if (visible.TryGetValue(item.Damage, out var entry))
+                    {
+                        rows.Add(new(entry, item.Buffs));
+                        total += entry.Damage;
+                    }
+
+                if (group.Cast is int cast && rows.Count > first)
+                    rows.Insert(first, new(rows[first].Entry, [], cast, group.Interval,
+                        rows.Count - first, total));
+            }
+            return rows;
         }
 
         private bool MatchesCombatLogFilters(CombatLogEntryViewModel entry)

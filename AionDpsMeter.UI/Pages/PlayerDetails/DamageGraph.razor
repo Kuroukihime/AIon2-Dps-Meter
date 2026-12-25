@@ -56,7 +56,7 @@
             var uptime = buff.Sum(b => b.EndSec - b.StartSec) / duration;
             <div class="track" @key="buff.Key">
                 <span class="name" title="@info.BuffName">
-                    @if (!string.IsNullOrEmpty(info.BuffIcon)) { <img src="@info.BuffIcon" alt="" /> }
+                    <DetailIcon Src="@info.BuffIcon" />
                     <span>@info.BuffName</span>
                 </span>
                 <span>@uptime.ToString("P0")</span>

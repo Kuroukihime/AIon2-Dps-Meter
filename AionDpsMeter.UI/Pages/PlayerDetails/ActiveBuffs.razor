@@ -1,0 +1,14 @@
+<div class="effects">
+    @if (Buffs.Length == 0) { <span>—</span> }
+    @foreach (var buff in Buffs)
+    {
+        <span title="@($"{buff.BuffName} · {(buff.AppliedAt.AddMilliseconds(buff.DurationMs) - HitTime).TotalSeconds:0.##}s left\n{buff.Description}")">
+            <DetailIcon Src="@buff.BuffIcon" Alt="@buff.BuffName" />
+        </span>
+    }
+</div>
+
+@code {
+    [Parameter, EditorRequired] public BuffEvent[] Buffs { get; set; } = [];
+    [Parameter, EditorRequired] public DateTime HitTime { get; set; }
+}

@@ -2,10 +2,7 @@
 
 <div class="details">
     <header @onmousedown="Drag">
-        @if (Model.ClassId is >= 11 and <= 19)
-        {
-            <img src="/images/classes/@(Model.ClassId).png" draggable="false" alt="" />
-        }
+        <DetailIcon Src="@($"/images/classes/{Model.ClassId}.png")" />
         <strong>@(Model.IsNicknameHidden ? Model.ClassNameDisplay : Model.PlayerNameDisplay)</strong>
         @if (!string.IsNullOrEmpty(Model.CombatPower)) { <span>@Model.CombatPower CP</span> }
         <div class="summary">

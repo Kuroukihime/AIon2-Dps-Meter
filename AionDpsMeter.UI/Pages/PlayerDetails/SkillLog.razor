@@ -23,20 +23,40 @@
     <span>@Model.FilteredCombatLog.Count hits</span>
 </div>
 <div class="scroll">
-    <div class="log labels"><span>Time</span><span>Skill</span><span>Target</span><span>Multihit</span><span>Damage</span><span>Atk speed</span><span>Flags</span></div>
-    <Virtualize Items="Model.FilteredCombatLog" Context="entry" ItemSize="38">
-        <div class="log">
-            <span>@entry.TimeFormatted</span>
-            <span class="name" title="@entry.SkillName">
-                @if (entry.HasSkillIcon) { <img src="@entry.SkillIcon" alt="" /> }
+    <div class="log labels"><span>Time</span><span>Skill</span><span>Target</span><span>Multihit</span><span>Damage</span><span>Atk speed</span><span>Flags</span><span>Active buffs</span></div>
+    <Virtualize Items="Model.LogRows" Context="row" ItemSize="38">
+        @{ var entry = row.Entry; }
+        @if (row.Cast is int number)
+        {
+            <div class="cast log-cast">
+                <b>Cast @number</b>
                 <span>@entry.SkillName</span>
-            </span>
-            <span title="@entry.TargetName">@entry.TargetName</span>
-            <span title="@entry.MultihitDamageWithRateFormatted">@(entry.MultihitCount > 0 ? $"{entry.MultihitCount} × · {entry.MultihitDamageFormatted}" : "—")</span>
-            <b>@entry.Damage.ToString("N0")</b>
-            <span>@(entry.Hit.AttackSpeed is double speed ? $"{speed:0.###}%" : "—")</span>
-            <HitFlags Hit="entry.Hit" />
-        </div>
+                @if (row.Interval is TimeSpan gap)
+                {
+                    <span title="Time since previous cast of any skill">+@gap.TotalMilliseconds.ToString("N0") ms</span>
+                }
+                @if (row.HitCount > 1)
+                {
+                    <span>@row.HitCount hits · <b>@row.Total.ToString("N0") total</b></span>
+                }
+            </div>
+        }
+        else
+        {
+            <div class="log">
+                <span>@entry.TimeFormatted</span>
+                <span class="name" title="@entry.SkillName">
+                    <DetailIcon Src="@entry.SkillIcon" />
+                    <span>@entry.SkillName</span>
+                </span>
+                <span title="@entry.TargetName">@entry.TargetName</span>
+                <span title="@entry.MultihitDamageWithRateFormatted">@(entry.MultihitCount > 0 ? $"{entry.MultihitCount} × · {entry.MultihitDamageFormatted}" : "—")</span>
+                <b>@entry.Damage.ToString("N0")</b>
+                <span>@(entry.Hit.AttackSpeed is double speed ? $"{speed:0.###}%" : "—")</span>
+                <HitFlags Hit="entry.Hit" />
+                <ActiveBuffs Buffs="row.Buffs" HitTime="entry.DateTime" />
+            </div>
+        }
     </Virtualize>
     @if (Model.FilteredCombatLog.Count == 0) { <p>No matching hits.</p> }
 </div>
@@ -56,7 +76,7 @@
     }
 
     private static RenderFragment SkillOption(CombatLogSkillFilterItem option) => @<span class="name">
-        @if (!string.IsNullOrEmpty(option.SkillIcon)) { <img src="@option.SkillIcon" alt="" /> }
+        @if (option.SkillId.HasValue) { <DetailIcon Src="@option.SkillIcon" /> }
         else { <b aria-hidden="true">▦</b> }
         <span>@option.SkillName</span>
     </span>;

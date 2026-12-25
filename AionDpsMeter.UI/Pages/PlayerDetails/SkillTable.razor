@@ -26,8 +26,7 @@
         @foreach (var buff in Model.Buffs)
         {
             <span title="@buff.TooltipText">
-                @if (buff.HasBuffIcon) { <img src="@buff.BuffIcon" alt="@buff.BuffName" /> }
-                else { @buff.BuffName }
+                <DetailIcon Src="@buff.BuffIcon" Alt="@buff.BuffName" />
                 @buff.ApplicationCountText
             </span>
         }
@@ -58,7 +57,7 @@
                 @onclick="() => Toggle(s)">
             <span class="name">
                 <b>@(open ? "▾" : "▸")</b>
-                @if (s.HasSkillIcon) { <img src="@s.SkillIcon" alt="" /> }
+                <DetailIcon Src="@s.SkillIcon" />
                 <span>@s.SkillName</span>
                 @if (group) { <small>+@s.SummonChildren.Count</small> }
             </span>

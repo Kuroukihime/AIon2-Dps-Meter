@@ -50,16 +50,7 @@
                         <b class="amount" style="--pct:@((100d * hit.Damage / Math.Max(1, Skill.MaxHit)).ToString(CultureInfo.InvariantCulture))%">@hit.Damage.ToString("N0")</b>
                         <span>@(hit.AttackSpeed is double speed ? $"{speed:0.###}%" : "—")</span>
                         <HitFlags Hit="hit" />
-                        <div class="effects">
-                            @if (item.Buffs.Length == 0) { <span>—</span> }
-                            @foreach (var buff in item.Buffs)
-                            {
-                                <span title="@($"{buff.BuffName} · {(buff.AppliedAt.AddMilliseconds(buff.DurationMs) - hit.DateTime).TotalSeconds:0.##}s left\n{buff.Description}")">
-                                    @if (!string.IsNullOrEmpty(buff.BuffIcon)) { <img src="@buff.BuffIcon" alt="@buff.BuffName" loading="lazy" /> }
-                                    else { @buff.BuffName }
-                                </span>
-                            }
-                        </div>
+                        <ActiveBuffs Buffs="item.Buffs" HitTime="hit.DateTime" />
                     </div>
                 }
             </section>
