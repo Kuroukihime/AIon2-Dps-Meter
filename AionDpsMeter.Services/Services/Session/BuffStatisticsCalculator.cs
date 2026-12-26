@@ -18,20 +18,6 @@ namespace AionDpsMeter.Services.Services.Session
                 .GroupBy(e => e.BuffId)
                 .Select(g =>
                 {
-                    var intervals = g
-                        .Select(e =>
-                        {
-                            var start = e.AppliedAt < windowStart ? windowStart : e.AppliedAt;
-                            var end = e.AppliedAt.AddMilliseconds(e.DurationMs);
-                            if (end > windowEnd) end = windowEnd;
-                            return (Start: start, End: end);
-                        })
-                        .Where(i => i.Start < i.End)
-                        .OrderBy(i => i.Start)
-                        .ToList();
-
-                    double mergedSeconds = MergeIntervals(intervals);
-
                     var first = g.First();
                     return new BuffStats
                     {
@@ -40,41 +26,42 @@ namespace AionDpsMeter.Services.Services.Session
                         BuffIcon = first.BuffIcon,
                         Description = first.Description,
                         ApplicationCount = g.Count(),
-                        EffectiveDurationSeconds = mergedSeconds,
+                        EffectiveDurationSeconds = ActiveRanges(g, windowStart, windowEnd)
+                            .Sum(range => (range.End - range.Start).TotalSeconds),
                     };
                 })
                 .OrderByDescending(b => b.ApplicationCount)
                 .ToList();
         }
 
-
-        private static double MergeIntervals(List<(DateTime Start, DateTime End)> sorted)
+        internal static IEnumerable<(DateTime Start, DateTime End, int Count)> ActiveRanges(
+            IEnumerable<BuffEvent> applications, DateTime windowStart, DateTime windowEnd)
         {
-            if (sorted.Count == 0) return 0;
-
-            double totalSeconds = 0;
-            var currentStart = sorted[0].Start;
-            var currentEnd = sorted[0].End;
-
-            for (int i = 1; i < sorted.Count; i++)
+            DateTime start = default, end = default;
+            int count = 0;
+            foreach (var buff in applications.OrderBy(b => b.AppliedAt))
             {
-                var (start, end) = sorted[i];
-                if (start <= currentEnd)
+                if (buff.AppliedAt >= windowEnd)
+                    break;
+
+                if (count == 0 || buff.AppliedAt > end)
                 {
-                   
-                    if (end > currentEnd)
-                        currentEnd = end;
+                    if (count > 0 && end > start)
+                        yield return (start, end, count);
+
+                    start = buff.AppliedAt < windowStart ? windowStart : buff.AppliedAt;
+                    count = 0;
                 }
-                else
-                {
-                    totalSeconds += (currentEnd - currentStart).TotalSeconds;
-                    currentStart = start;
-                    currentEnd = end;
-                }
+
+                // A refresh replaces the previous expiry, even if the new duration is shorter.
+                end = buff.AppliedAt.AddMilliseconds(buff.DurationMs);
+                if (end > windowEnd)
+                    end = windowEnd;
+                count++;
             }
 
-            totalSeconds += (currentEnd - currentStart).TotalSeconds;
-            return totalSeconds;
+            if (count > 0 && end > start)
+                yield return (start, end, count);
         }
     }
 }

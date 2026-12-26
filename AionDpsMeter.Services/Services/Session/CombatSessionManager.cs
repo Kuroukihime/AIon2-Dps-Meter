@@ -295,7 +295,9 @@ namespace AionDpsMeter.Services.Services.Session
                 lock (lockObject)
                 {
                     RegisterTimedBuffEvent(buffEvent);
-                    activeBuffBacklog.RemoveAll(b => b.AppliedAt.AddMilliseconds(b.DurationMs) <= buffEvent.AppliedAt);
+                    activeBuffBacklog.RemoveAll(b =>
+                        (b.EntityId == buffEvent.EntityId && b.BuffId == buffEvent.BuffId) ||
+                        b.AppliedAt.AddMilliseconds(b.DurationMs) <= buffEvent.AppliedAt);
                     activeBuffBacklog.Add(buffEvent);
 
                     foreach (var targetEntry in AllTargetEntries)

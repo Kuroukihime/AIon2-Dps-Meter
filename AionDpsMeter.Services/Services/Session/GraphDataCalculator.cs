@@ -87,68 +87,19 @@ namespace AionDpsMeter.Services.Services.Session
         {
             var timeline = new List<BuffTimelineEntry>();
 
+            var windowEnd = firstHit.AddSeconds(totalSec);
             foreach (var group in buffEvents.GroupBy(e => e.BuffId))
             {
-                var intervals = GetClampedIntervals(group, firstHit, totalSec);
-                if (intervals.Count == 0)
-                    continue;
-
                 var first = group.First();
-                timeline.AddRange(MergeOverlappingIntervals(intervals, first));
+                foreach (var range in BuffStatisticsCalculator.ActiveRanges(group, firstHit, windowEnd))
+                {
+                    timeline.Add(new BuffTimelineEntry(first.BuffId, first.BuffName, first.BuffIcon,
+                        (range.Start - firstHit).TotalSeconds, (range.End - firstHit).TotalSeconds, range.Count));
+                }
             }
 
             timeline.Sort((a, b) => a.StartSec.CompareTo(b.StartSec));
             return timeline;
-        }
-
-        private static List<(double Start, double End)> GetClampedIntervals(
-            IEnumerable<BuffEvent> events, DateTime firstHit, double totalSec)
-        {
-            return events
-                .Select(e =>
-                {
-                    double start = Math.Max(0, (e.AppliedAt - firstHit).TotalSeconds);
-                    double end = Math.Min(totalSec, (e.AppliedAt.AddMilliseconds(e.DurationMs) - firstHit).TotalSeconds);
-                    return (Start: start, End: end);
-                })
-                .Where(i => i.End > i.Start)
-                .OrderBy(i => i.Start)
-                .ToList();
-        }
-
-        private static List<BuffTimelineEntry> MergeOverlappingIntervals(
-            List<(double Start, double End)> sortedIntervals, BuffEvent buffInfo)
-        {
-            var merged = new List<BuffTimelineEntry>();
-
-            double currentStart = sortedIntervals[0].Start;
-            double currentEnd = sortedIntervals[0].End;
-            int currentCount = 1;
-
-            for (int i = 1; i < sortedIntervals.Count; i++)
-            {
-                var (start, end) = sortedIntervals[i];
-
-                if (start <= currentEnd)
-                {
-                    // Overlapping or touching — extend the current run,
-                    // but still count this as a separate application
-                    if (end > currentEnd)
-                        currentEnd = end;
-                    currentCount++;
-                }
-                else
-                {
-                    // Gap — flush current run, start a new one
-                    merged.Add(new BuffTimelineEntry(buffInfo.BuffId, buffInfo.BuffName, buffInfo.BuffIcon, currentStart, currentEnd, currentCount));
-                    currentStart = start;
-                    currentEnd = end;
-                    currentCount = 1;
-                }
-            }
-
-            merged.Add(new BuffTimelineEntry(buffInfo.BuffId, buffInfo.BuffName, buffInfo.BuffIcon, currentStart, currentEnd, currentCount));
-            return merged;
         }
     }
 }

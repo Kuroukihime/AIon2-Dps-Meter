@@ -30,6 +30,32 @@ public sealed class SkillTimelineTests
         IsDot = dot
     };
 
+    [Theory]
+    [InlineData(7000, 9000)]
+    [InlineData(1000, 3000)]
+    public void RefreshReplacesRemainingDurationAcrossCombatViews(int refreshMs, int expiryMs)
+    {
+        BuffEvent[] buffs =
+        [
+            new() { BuffId = 1, AppliedAt = Start, DurationMs = 7000 },
+            new() { BuffId = 1, AppliedAt = Start.AddSeconds(2), DurationMs = (uint)refreshMs }
+        ];
+        PlayerDamage[] hits = [Hit(15000, null), Hit(expiryMs, null), Hit(expiryMs - 1, null), Hit(0, null)];
+
+        var stats = Assert.Single(BuffStatisticsCalculator.ComputeBuffStats(buffs, Start, Start.AddSeconds(15)));
+        Assert.Equal(expiryMs / 1000d, stats.EffectiveDurationSeconds);
+        Assert.Equal(2, stats.ApplicationCount);
+
+        var range = Assert.Single(GraphDataCalculator.Compute(hits, buffs).BuffTimeline);
+        Assert.Equal(0, range.StartSec);
+        Assert.Equal(expiryMs / 1000d, range.EndSec);
+        Assert.Equal(2, range.Count);
+
+        var groups = SkillTimeline.Build(hits, buffs);
+        Assert.Same(buffs[1], Assert.Single(groups[1].Hits[0].Buffs));
+        Assert.Empty(groups[2].Hits[0].Buffs);
+    }
+
     [Fact]
     public void CastsIgnoreTicksAndUseActiveBuffsAtEachHit()
     {

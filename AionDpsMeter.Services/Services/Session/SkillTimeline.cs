@@ -39,8 +39,7 @@ public static class SkillTimeline
             while (next < events.Length && events[next].AppliedAt <= time)
             {
                 var buff = events[next++];
-                if (!active.TryGetValue(buff.BuffId, out var previous) || End(previous) <= End(buff))
-                    active[buff.BuffId] = buff;
+                active[buff.BuffId] = buff;
             }
             foreach (var expired in active.Values.Where(b => End(b) <= time).ToArray())
                 active.Remove(expired.BuffId);

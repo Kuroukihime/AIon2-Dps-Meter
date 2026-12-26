@@ -65,7 +65,7 @@
                     {
                         <i class="@(selected.HasValue && range.StartSec <= second && range.EndSec > second ? "active" : "")"
                            style="@FormattableString.Invariant($"left:{100 * range.StartSec / duration}%;width:{100 * (range.EndSec - range.StartSec) / duration}%")"
-                           title="@($"{range.BuffName} · {range.StartSec:F2}–{range.EndSec:F2}s · ×{range.Count}")"></i>
+                           title="@($"{range.BuffName} · {range.EndSec - range.StartSec:F2}s active · {range.StartSec:F2}–{range.EndSec:F2}s")"></i>
                     }
                     @if (selected.HasValue) { <div class="cursor" style="@cursor"></div> }
                 </div>
